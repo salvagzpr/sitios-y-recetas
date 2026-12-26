@@ -4,7 +4,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 copia=json.load(open(sys.argv[1]));lib=Path(sys.argv[2]);cap=Path(sys.argv[3]);cap.mkdir(exist_ok=True);raiz=Path(__file__).parent.parent
 O='https://salvagzpr.github.io/sitios-y-recetas/';G='https://script.google.com/macros/s/PRUEBA/exec';K='a'*40
-H={'sitios':{x['id']:x for x in copia['sitios']},'recetas':{x['id']:x for x in copia['recetas']}};err=[]
+CL={'g':0}
+H={'veces':{},'sitios':{x['id']:x for x in copia['sitios']},'recetas':{x['id']:x for x in copia['recetas']}};err=[]
 def red(r):
     u=r.request.url;j=lambda o:r.fulfill(json=o,headers={'access-control-allow-origin':'*'})
     if u.startswith(O):
@@ -21,6 +22,8 @@ def red(r):
             return j({'ok':True})
         if op=='buscar':return j({'ok':True,'r':[{'n':'Solomillo al whisky','url':'https://x.es/1','fue':'Web X'}]})
         if op=='leer':return j({'ok':True,'r':{'n':'Solomillo al whisky','ing':['500 g de solomillo','1/2 vaso de whisky','2-3 ajos','Sal <b>'],'pas':['Dorar.','Reducir.'],'rac':'4 personas','t':'30 min','fue':'Web X','url':'https://x.es/1','img':''}})
+        if op=='gemini':CL['g']=1;return j({'ok':True,'r':'guardada'})
+        if op=='foto':return j({'ok':True,'r':{'n':'Tortilla de la abuela','ing':['3 patatas','2 huevos [?]'],'pas':['Freír.','Cuajar.'],'rac':'4','t':'','nota':'Margen: poca sal','fue':'','dudas':['Los huevos: 2 o 7']}} if CL['g'] else {'ok':False,'error':'sin clave de Gemini'})
         if op=='enlace':return j({'ok':True,'r':{'n':'Bar Nuevo','dir':'C. Feria, 1, 41003 Sevilla','maps':q['u']}})
     if 'photon' in u:return j({'features':[] if 'Nuevo' in U.unquote(u) else [{'geometry':{'coordinates':[-5.99,37.39]},'properties':{'name':'Sushi Uno','osm_key':'amenity','osm_value':'restaurant','street':'Calle Sol','housenumber':'3','city':'Sevilla'}}]})
     if 'nominatim' in u:return j([{'lat':'37.40','lon':'-5.991','category':'highway','type':'x'}])
@@ -43,6 +46,15 @@ with sync_playwright() as p:
     l=g.evaluate("(async()=>enlaceReceta(R.todas().find(r=>r.fue)))()");a=b.new_context(viewport={'width':390,'height':800},service_workers='block');a.route('**/*',red);h=a.new_page();h.on('pageerror',lambda x:err.append(str(x)));h.goto(l);h.wait_for_selector('#zi');assert '600 g' in h.inner_text('#zi') and h.locator('[data-gua]').count()==0;h.screenshot(path=cap/'9-amigo.png')
     g.go_back();g.wait_for_timeout(300);assert not g.locator('#dlg').is_visible();ids=[x['id'] for x in copia['recetas'] if len(x['ing'])>200];g.goto(O+'?id='+ids[0]);g.wait_for_selector('#zi');g.wait_for_timeout(300);s('10-propia')
     g.goto(O+'?ctexto='+U.quote('Mira https://x.es/1'));g.wait_for_selector('#dlg #i');assert '500 g' in g.input_value('#i')
+    # Foto de un manuscrito, clave de Gemini y registro de veces
+    from PIL import Image,ImageDraw
+    im=Image.new('RGB',(3000,4000),'#f3ead2');ImageDraw.Draw(im).text((300,300),'Tortilla\n3 patatas\n2 huevos',fill='#223',font_size=220);im.save(cap/'manuscrito.jpg')
+    g.goto(O+'?v=recetas');g.wait_for_selector('[data-r]');ck('Añadir');ck('Leerla de un libro');s('12-foto');g.locator('[data-fo]').nth(1).set_input_files([cap/'manuscrito.jpg']*2);g.wait_for_selector('[data-lee]');assert g.locator('.pags img').count()==2;g.locator('[data-qf]').first.click();g.wait_for_timeout(200);s('13-pagina')
+    ck('Leer la receta');g.wait_for_selector('#gk');s('14-clave');g.fill('#gk','A'*39);ck('Guardar y comprobar');g.wait_for_selector('[data-lee]');assert g.locator('.pags img').count()==1;ck('Leer la receta');g.wait_for_selector('#i');assert '2 huevos [?]' in g.input_value('#i') and g.get_by_text('Los huevos: 2 o 7').is_visible();s('15-lectura')
+    g.fill('#fu','Cuaderno de la abuela');ck('Guardar');g.wait_for_selector('[data-hec]');ck('La he hecho');g.locator('[data-p="3"]').click();g.fill('#o','Muy densa');g.fill('#ca','Quitar un poco de patata');s('16-apuntar');ck('Guardar');g.wait_for_selector('.prox');g.wait_for_timeout(300);s('17-proxima')
+    ck('Pasarlo a la receta');assert g.get_by_text('Cambio apuntado').is_visible();g.fill('#i','2 patatas\n2 huevos');ck('Guardar');g.wait_for_selector('#zi');assert g.locator('.prox').count()==0 and g.get_by_text('Ya en la receta').is_visible();g.locator('[data-ve]').click();assert g.locator('#he').is_checked();ck('Guardar');g.wait_for_timeout(1500)
+    v=list(H['veces'].values())[0];assert v['cam']=='Quitar un poco de patata' and v['hecho']=='Sí' and v['pts']=='3';g.locator('[data-com]').scroll_into_view_if_needed();s('18-historial');ck('Cerrar');g.wait_for_timeout(300);assert g.get_by_text('Hecha 1 vez').is_visible()
+    g.locator('[data-r]',has_text='Tortilla de la abuela').click();ck('Modificar');ck('Borrar esta receta');ck('Pulse otra vez');g.wait_for_timeout(1500);assert not H['veces']
     e=b.new_context(viewport={'width':1200,'height':760},color_scheme='dark',service_workers='block');e.route('**/*',red);w=e.new_page();w.goto(O+'#enlace='+U.quote(G+'|'+K,safe=''));w.wait_for_selector('[data-s]');w.wait_for_timeout(600);w.screenshot(path=cap/'11-ordenador.png')
     for q in(g,h,w):assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
 assert not err,err;print('página correcta')

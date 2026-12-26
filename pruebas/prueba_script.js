@@ -5,11 +5,11 @@ class Hoja{constructor(n){this.n=n;this.d=[];this.mr=1000}
  getMaxRows(){return this.mr}insertRowsAfter(a,n){this.mr+=n}deleteRow(i){this.d.splice(i-1,1)}setFrozenRows(){}
  getRange(r,c,R=1,C=1){const s=this,o={getValues:()=>Array.from({length:R},(_,i)=>Array.from({length:C},(_,j)=>s.d[r-1+i]?.[c-1+j]??'')),getDisplayValues:()=>o.getValues().map(f=>f.map(String)),setValues:v=>{assert(v.length==R&&v.every(f=>f.length==C));v.forEach((f,i)=>f.forEach((x,j)=>(s.d[r-1+i]??=[])[c-1+j]=x));return o}};for(const k of['setNumberFormat','setFontWeight','setVerticalAlignment'])o[k]=()=>o;return o}}
 const L={h:[],getSheetByName:n=>L.h.find(h=>h.n==n)||null,insertSheet(n){const h=new Hoja(n);L.h.push(h);return h}},P={},RED={};
-global.SpreadsheetApp={getActive:()=>L,flush(){}};global.PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]||null,setProperty:(k,v)=>P[k]=v})};
+global.SpreadsheetApp={getActive:()=>L,flush(){}};global.PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]||null,setProperty:(k,v)=>P[k]=v,deleteProperty:k=>delete P[k]})};
 global.Utilities={getUuid:()=>'12345678-1234-1234-1234-123456789012'};global.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};global.ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})};
 const resp=u=>{const k=Object.keys(RED).find(k=>u.startsWith(k)),v=RED[k]||{c:404,t:''};return{getResponseCode:()=>v.c||200,getContentText:()=>v.t||'',getHeaders:()=>v.l?{Location:v.l}:{}}};
 global.UrlFetchApp={fetch:resp,fetchAll:l=>l.map(x=>resp(x.url))};
-const S=new Function(fs.readFileSync(__dirname+'/../script/Codigo.gs','utf8')+';return{preparar,doPost,doGet}')();S.preparar();S.preparar();assert.equal(L.h.length,2);
+const S=new Function(fs.readFileSync(__dirname+'/../script/Codigo.gs','utf8')+';return{preparar,doPost,doGet}')();S.preparar();S.preparar();assert.equal(L.h.length,3);
 const pide=(op,x)=>S.doPost({postData:{contents:JSON.stringify({k:P.CLAVE,op,...x})}});
 assert.equal(S.doPost({postData:{contents:'{"k":"no","op":"todo"}'}}).error,'clave');
 assert(pide('lote',{h:'sitios',c:[{id:'s1',d:{id:'s1',n:'Bar Uno',lat:'37.1',lng:'-5.98',op:'=1+1',nota:'privada'}},{id:'s2',d:{id:'s2',n:'Dos',est:'Visitado'}},{id:'mal id',d:{}}]}).ok);
@@ -29,4 +29,11 @@ RED['https://www.pequerecetas.com']={t:JSON.stringify([{title:'Menú semanal con
 r=pide('buscar',{q:'solomillo al whisky'}).r;assert.deepEqual(r.map(x=>x.n),['Solomillo al whisky']);
 RED['https://maps.app.goo.gl/x']={l:'https://www.google.com/maps/place/Bar+Baratillo,+C.+Adriano,+20,+Sevilla/data=!4m2'};
 assert.deepEqual(pide('enlace',{u:'https://maps.app.goo.gl/x'}).r,{n:'Bar Baratillo',dir:'C. Adriano, 20, Sevilla',maps:'https://maps.app.goo.gl/x'});
-assert(!pide('enlace',{u:'https://malo.es/maps/place/x'}).ok);console.log('script correcto');
+assert(!pide('enlace',{u:'https://malo.es/maps/place/x'}).ok);// Veces y fotos
+assert(pide('lote',{h:'veces',c:[{id:'v1',d:{id:'v1',rec:'r1',como:'Densa',cam:'- patata'}}]}).ok);assert.equal(pide('todo').r.veces[0].cam,'- patata');assert(!/Densa|patata/.test(JSON.stringify(S.doGet())));
+const G='https://generativelanguage.googleapis.com/v1beta/models/',dice=o=>({t:JSON.stringify({candidates:[{content:{parts:[{thought:true,text:'x'},{text:typeof o=='string'?o:JSON.stringify(o)}]}}]})});
+assert.equal(pide('foto',{b:['QUJD']}).error,'sin clave de Gemini');RED[G]={c:400,t:'{"error":{"message":"API key not valid"}}'};assert(/not valid/.test(pide('gemini',{g:'A'.repeat(39)}).error));assert(!P.GEMINI);assert(!pide('gemini',{g:'corta'}).ok);
+RED[G]=dice('bien');assert(pide('gemini',{g:'A'.repeat(39)}).ok&&P.GEMINI);
+delete RED[G];RED[G+'gemini-3.8']={c:429,t:'{}'};RED[G+'gemini-3.6']=dice('```json\n{"receta":true,"n":"Tortilla","rac":4,"ing":["3 patatas","2 huevos [?]"],"pas":["Freír\\ntodo"],"dudas":["2 o 7 huevos"]}\n```');
+r=pide('foto',{b:['QUJD','QUJD']}).r;assert.deepEqual([r.n,r.rac,r.ing,r.pas,r.dudas],['Tortilla','4',['3 patatas','2 huevos [?]'],['Freír todo'],['2 o 7 huevos']]);
+RED[G+'gemini-3.6']=dice({receta:false});assert(/No encuentro/.test(pide('foto',{b:['QUJD']}).error));assert(!pide('foto',{b:['<x>']}).ok);assert(!pide('foto',{b:Array(5).fill('QUJD')}).ok);assert(pide('gemini',{g:''}).ok&&!P.GEMINI);console.log('script correcto');
