@@ -1,0 +1,28 @@
+// Prueba del script con una hoja y una red simuladas: node pruebas/prueba_script.js
+const fs=require('fs'),assert=require('assert');
+class Hoja{constructor(n){this.n=n;this.d=[];this.mr=1000}
+ getLastRow(){for(let i=this.d.length;i--;)if((this.d[i]||[]).some(x=>x!==''&&x!==undefined))return i+1;return 0}getLastColumn(){return Math.max(0,...this.d.map(f=>(f||[]).length))}
+ getMaxRows(){return this.mr}insertRowsAfter(a,n){this.mr+=n}deleteRow(i){this.d.splice(i-1,1)}setFrozenRows(){}
+ getRange(r,c,R=1,C=1){const s=this,o={getValues:()=>Array.from({length:R},(_,i)=>Array.from({length:C},(_,j)=>s.d[r-1+i]?.[c-1+j]??'')),getDisplayValues:()=>o.getValues().map(f=>f.map(String)),setValues:v=>{assert(v.length==R&&v.every(f=>f.length==C));v.forEach((f,i)=>f.forEach((x,j)=>(s.d[r-1+i]??=[])[c-1+j]=x));return o}};for(const k of['setNumberFormat','setFontWeight','setVerticalAlignment'])o[k]=()=>o;return o}}
+const L={h:[],getSheetByName:n=>L.h.find(h=>h.n==n)||null,insertSheet(n){const h=new Hoja(n);L.h.push(h);return h}},P={},RED={};
+global.SpreadsheetApp={getActive:()=>L,flush(){}};global.PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]||null,setProperty:(k,v)=>P[k]=v})};
+global.Utilities={getUuid:()=>'12345678-1234-1234-1234-123456789012'};global.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};global.ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})};
+const resp=u=>{const k=Object.keys(RED).find(k=>u.startsWith(k)),v=RED[k]||{c:404,t:''};return{getResponseCode:()=>v.c||200,getContentText:()=>v.t||'',getHeaders:()=>v.l?{Location:v.l}:{}}};
+global.UrlFetchApp={fetch:resp,fetchAll:l=>l.map(x=>resp(x.url))};
+const S=new Function(fs.readFileSync(__dirname+'/../script/Codigo.gs','utf8')+';return{preparar,doPost,doGet}')();S.preparar();S.preparar();assert.equal(L.h.length,2);
+const pide=(op,x)=>S.doPost({postData:{contents:JSON.stringify({k:P.CLAVE,op,...x})}});
+assert.equal(S.doPost({postData:{contents:'{"k":"no","op":"todo"}'}}).error,'clave');
+assert(pide('lote',{h:'sitios',c:[{id:'s1',d:{id:'s1',n:'Bar Uno',lat:'37.1',lng:'-5.98',op:'=1+1',nota:'privada'}},{id:'s2',d:{id:'s2',n:'Dos',est:'Visitado'}},{id:'mal id',d:{}}]}).ok);
+assert(pide('lote',{h:'recetas',c:[{id:'r1',d:{id:'r1',n:'Receta',ing:'- a\n- b'}}]}).ok);
+let r=pide('todo').r;assert.deepEqual([r.sitios.length,r.sitios[0].op,r.sitios[0].lng,r.recetas[0].ing],[2,'=1+1','-5.98','- a\n- b']);
+const g=JSON.stringify(S.doGet());assert(!/privada|1\+1|- a/.test(g)&&/Bar Uno/.test(g)&&!/Dos/.test(g));assert(!pide('lote',{h:'constructor',c:[]}).ok);
+// Datos estructurados
+RED['https://a.es/r']={t:'<meta property="og:site_name" content="Web A"><script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":["Recipe"],"name":"Solomillo &amp; whisky","recipeYield":["4","4 personas"],"totalTime":"PT1H15M","image":["https://a.es/f.jpg"],"recipeIngredient":["1 kg de carne","Sal"],"recipeInstructions":[{"@type":"HowToSection","name":"Salsa","itemListElement":[{"@type":"HowToStep","text":"<b>Fr\u00ede</b>."}]}]}]}</script>'};
+r=pide('leer',{u:'https://a.es/r'}).r;assert.deepEqual([r.n,r.rac,r.t,r.img,r.ing.length,r.pas.join('|'),r.fue],['Solomillo & whisky','4 personas','1 h 15 min','https://a.es/f.jpg',2,'Salsa:|Fríe.','Web A']);
+RED['https://b.es/r']={t:'<title>Sopa</title><h2>Ingredientes para la sopa</h2><ul><li>Agua<li>Sal</ul><h2>Preparación</h2><ol><li>Hervir</li><li>Servir</li></ol>'};
+r=pide('leer',{u:'https://b.es/r'}).r;assert.deepEqual([r.n,r.ing,r.pas],['Sopa',['Agua','Sal'],['Hervir','Servir']]);assert(!pide('leer',{u:'http://b.es'}).ok);assert(!pide('leer',{u:'https://127.0.0.1/x'}).ok);
+RED['https://www.pequerecetas.com']={t:JSON.stringify([{title:'Menú semanal con solomillo',url:'https://x.es/1'},{title:'Solomillo al whisky',url:'https://x.es/2'},{title:'Tarta',url:'https://x.es/3'}])};
+r=pide('buscar',{q:'solomillo al whisky'}).r;assert.deepEqual(r.map(x=>x.n),['Solomillo al whisky']);
+RED['https://maps.app.goo.gl/x']={l:'https://www.google.com/maps/place/Bar+Baratillo,+C.+Adriano,+20,+Sevilla/data=!4m2'};
+assert.deepEqual(pide('enlace',{u:'https://maps.app.goo.gl/x'}).r,{n:'Bar Baratillo',dir:'C. Adriano, 20, Sevilla',maps:'https://maps.app.goo.gl/x'});
+assert(!pide('enlace',{u:'https://malo.es/maps/place/x'}).ok);console.log('script correcto');
