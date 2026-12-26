@@ -7,6 +7,7 @@
 - 26/12/2026. Descartado el menú propio en la hoja, para no pedir un tercer permiso de Google.
 - 26/12/2026. Fotos de recetas con Gemini, el mismo sistema de «Inspiración». Descartado el reconocimiento de texto en el navegador (Tesseract): no sirve para manuscritos.
 - 26/12/2026. Registro de veces en pestaña propia, para no mezclar lo aprendido con el texto de la receta.
+- 26/12/2026. Petición de Salvador: con el dispositivo ya vinculado, el enlace personal no debe estar a la vista. Queda plegado al final, porque solo se usa para otro dispositivo.
 
 # Pendientes
 
