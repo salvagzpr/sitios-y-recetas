@@ -1,0 +1,136 @@
+/**
+ * Sitios y recetas: une la hoja de cálculo con la aplicación (página en GitHub) y con el widget.
+ * Script vinculado a la hoja: solo puede tocar esa hoja (permiso spreadsheets.currentonly).
+ * POST con la clave personal: leer, guardar, buscar recetas y resolver enlaces de Google Maps.
+ * GET sin clave: solo nombres, categorías y direcciones de lo pendiente, para el widget. No escribe nada.
+ */
+const PAGINA = 'https://salvagzpr.github.io/sitios-y-recetas/';
+const SITIOS = { id: 'ID', n: 'Nombre', cat: 'Categoría', dir: 'Dirección', lat: 'Latitud', lng: 'Longitud', est: 'Estado', fecha: 'Fecha de visita', pts: 'Valoración', op: 'Qué me ha parecido', nota: 'Nota previa', maps: 'Google Maps', alta: 'Fecha de alta' };
+const RECETAS = { id: 'ID', n: 'Nombre', cat: 'Categoría', rac: 'Raciones', t: 'Tiempo', ing: 'Ingredientes', pas: 'Preparación', nota: 'Mis notas', fue: 'Fuente', url: 'Enlace', img: 'Foto', orig: 'Versión original (no editar)', alta: 'Fecha de alta' };
+const HOJAS = { sitios: ['Sitios', SITIOS], recetas: ['Recetas', RECETAS] };
+/** Webs con WordPress que permiten consultar su buscador. */
+const WEBS = [['Recetas de Rechupete', 'https://www.recetasderechupete.com'], ['PequeRecetas', 'https://www.pequerecetas.com'], ['Javi Recetas', 'https://www.javirecetas.com']];
+
+/** Se ejecuta a mano al instalar: crea las pestañas y la clave. No borra nada. */
+function preparar() {
+  const l = SpreadsheetApp.getActive(), p = PropertiesService.getScriptProperties();
+  Object.keys(HOJAS).forEach((x, n) => {
+    const nom = HOJAS[x][0], ti = Object.values(HOJAS[x][1]); if (l.getSheetByName(nom)) return;
+    const h = l.insertSheet(nom, n); h.getRange(1, 1, 1, ti.length).setValues([ti]).setFontWeight('bold');
+    h.getRange(1, 1, h.getMaxRows(), ti.length).setNumberFormat('@').setVerticalAlignment('top'); h.setFrozenRows(1);
+  });
+  if (!p.getProperty('CLAVE')) p.setProperty('CLAVE', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+}
+/** Si se pierde el enlace personal: ejecutar esta función y copiarlo del registro de ejecución. */
+function verEnlace() {
+  const p = PropertiesService.getScriptProperties(), u = p.getProperty('URL');
+  console.log(u ? PAGINA + '#enlace=' + encodeURIComponent(u + '|' + p.getProperty('CLAVE')) : 'Falta guardar la dirección del script (propiedad URL).');
+}
+
+const hoja_ = n => SpreadsheetApp.getActive().getSheetByName(n), IDOK = /^[\w-]{1,60}$/;
+/** Posición de cada campo según la cabecera: las columnas se pueden mover, no renombrar. */
+function pos_(h, C) { const c = h.getRange(1, 1, 1, h.getLastColumn()).getDisplayValues()[0], r = {}; Object.keys(C).forEach(k => { const i = c.indexOf(C[k]); if (i < 0) throw new Error('Falta la columna ' + C[k]); r[k] = i; }); return r; }
+function lee_(x) {
+  const C = HOJAS[x][1], h = hoja_(HOJAS[x][0]), n = h.getLastRow() - 1; if (n < 1) return [];
+  const p = pos_(h, C);
+  return h.getRange(2, 1, n, h.getLastColumn()).getDisplayValues().filter(f => IDOK.test(f[p.id])).map(f => { const d = {}; Object.keys(C).forEach(k => { const v = f[p[k]].replace(/^'(?=[=+\-@'])/, ''); if (v !== '') d[k] = v; }); return d; });
+}
+const seguro_ = v => { v = String(v === undefined || v === null ? '' : v).slice(0, 20000); return /^[=+\-@']/.test(v) ? "'" + v : v; };
+function lote_(x, cs) {
+  const C = HOJAS[x][1], h = hoja_(HOJAS[x][0]), p = pos_(h, C), n = h.getLastRow() - 1, ids = n < 1 ? [] : h.getRange(2, p.id + 1, n, 1).getDisplayValues().map(f => f[0]);
+  cs.filter(c => IDOK.test(c.id) && c.d).forEach(c => {
+    let i = ids.indexOf(String(c.id)); if (i < 0) { i = ids.length; ids.push(String(c.id)); if (i + 2 > h.getMaxRows()) h.insertRowsAfter(h.getMaxRows(), 50); }
+    const r = h.getRange(i + 2, 1, 1, h.getLastColumn()), f = r.getValues()[0];
+    Object.keys(C).forEach(k => f[p[k]] = seguro_(k === 'id' ? c.id : c.d[k])); r.setNumberFormat('@').setValues([f]);
+  });
+  cs.filter(c => c.d === null).map(c => ids.indexOf(String(c.id))).filter(i => i >= 0).sort((a, b) => b - a).forEach(i => h.deleteRow(i + 2));
+}
+
+// ---------- Recetas de la web ----------
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', uuml: 'ü', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ntilde: 'Ñ', ordm: 'º', ordf: 'ª', deg: '°', frac12: '½', frac14: '¼', frac34: '¾', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', laquo: '«', raquo: '»', iexcl: '¡', iquest: '¿' };
+const texto_ = t => { let s = String(t === undefined || t === null ? '' : t); for (let i = 0; i < 2; i++) s = s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&(\w+);/g, (m, k) => ENT[k] || m); return s.replace(/\s+/g, ' ').replace(/ ([,.;:)])/g, '$1').trim(); };
+const llano_ = t => texto_(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+const VACIAS = 'de del al a la el los las con en y un una para receta recetas'.split(' ');
+function buscar_(q) {
+  q = String(q || '').slice(0, 80).trim(); if (q.length < 3) return [];
+  // whisky, whiskey y güisqui se escriben de varias formas: se busca lo que pone la persona y se puntúa por palabras.
+  const pal = llano_(q).split(' ').filter(p => p.length > 1 && VACIAS.indexOf(p) < 0);
+  const rs = UrlFetchApp.fetchAll(WEBS.map(w => ({ url: w[1] + '/wp-json/wp/v2/search?subtype=post&per_page=10&search=' + encodeURIComponent(q), muteHttpExceptions: true })));
+  const o = []; let fallos = 0;
+  rs.forEach((r, i) => {
+    let l; try { if (r.getResponseCode() !== 200) throw 0; l = JSON.parse(r.getContentText()); } catch (e) { fallos++; return; }
+    l.forEach(x => { const n = texto_(x.title), t = llano_(n), si = pal.filter(p => t.indexOf(p.slice(0, Math.max(4, p.length - 2))) >= 0).length; if (!/^https:\/\//.test(x.url) || !si || /^menu semanal|mas fotos/.test(t)) return; o.push({ n, url: x.url, fue: WEBS[i][0], p: si / pal.length - n.length / 1000 - (/^\+?\d+ |recetas /.test(t.trim()) ? .4 : 0) }); });
+  });
+  if (fallos === WEBS.length) throw new Error('Las webs de recetas no responden ahora.');
+  return o.sort((a, b) => b.p - a.p).filter((x, i, l) => x.p >= (l[0].p > .9 ? .6 : .3)).slice(0, 12).map(x => ({ n: x.n, url: x.url, fue: x.fue }));
+}
+const lista_ = v => v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
+const esReceta_ = x => x && typeof x === 'object' && lista_(x['@type']).indexOf('Recipe') >= 0;
+function halla_(x, f) { if (!x || typeof x !== 'object') return null; if (esReceta_(x)) return x; for (const k of Object.keys(x)) { const r = f > 6 ? null : halla_(x[k], (f || 0) + 1); if (r) return r; } return null; }
+function pasos_(v) { return lista_(v).reduce((o, x) => { if (typeof x === 'string') return o.concat(x.split(/\n+|<\/(?:p|li)>|<br\s*\/?>/i).map(texto_)); if (x && x.itemListElement) return o.concat(x.name && x['@type'] === 'HowToSection' ? [texto_(x.name) + ':'] : [], pasos_(x.itemListElement)); return o.concat(texto_(x && (x.text || x.name))); }, []).filter(String); }
+const dura_ = d => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(String(d || '')); if (!m) return ''; const t = (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0); return !t ? '' : t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + t % 60 + ' min' : ''); };
+function foto1_(v) { v = lista_(v)[0]; v = v && typeof v === 'object' ? lista_(v.url || v.contentUrl)[0] : v; return /^https:\/\/[^\s"'<>]+$/.test(v || '') ? v : ''; }
+/** Lee los datos estructurados de la página (schema.org/Recipe) y, si no los hay, las listas que siguen a «Ingredientes» y «Preparación». */
+function deHtml_(h, url) {
+  let r = null; const re = /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi; let m;
+  while (!r && (m = re.exec(h))) { try { r = halla_(JSON.parse(m[1].replace(/^\s*<!--|-->\s*$/g, '').replace(/[\u0000-\u001f]+/g, ' ')), 0); } catch (e) { } }
+  const meta = p => { const a = new RegExp('<meta[^>]+(?:property|name)=["\']' + p + '["\'][^>]*>', 'i').exec(h), b = a && /content=(["'])([\s\S]*?)\1/i.exec(a[0]); return b ? texto_(b[2]) : ''; };
+  const sitio = meta('og:site_name') || url.replace(/^https:\/\/(www\.)?([^\/]+).*/, '$2');
+  const o = { n: '', ing: [], pas: [], rac: '', t: '', img: '', fue: sitio, url };
+  if (r) { o.n = texto_(r.name); o.ing = lista_(r.recipeIngredient || r.ingredients).map(texto_).filter(String); o.pas = pasos_(r.recipeInstructions); o.rac = texto_(lista_(r.recipeYield).map(String).sort((a, b) => b.length - a.length)[0]); o.t = dura_(r.totalTime) || dura_(r.cookTime); o.img = foto1_(r.image); }
+  const tras = (pat, eti) => { const k = new RegExp('<(h[1-6]|p|strong|div|span)[^>]*>(?:\\s|<[^>]+>)*[^<]{0,40}(?:' + pat + ')[^<]{0,80}<', 'gi'); let c; while ((c = k.exec(h))) { const z = h.slice(c.index, c.index + 30000), l = new RegExp('<(' + eti + ')[^>]*>([\\s\\S]*?)</\\1>', 'i').exec(z); if (l) { const it = (l[2].match(/<li[^>]*>[\s\S]*?(?=<li|$)/gi) || []).map(texto_).filter(t => t && t.length < 1500); if (it.length > 1) return it; } } return []; };
+  if (!o.ing.length) o.ing = tras('ingredientes', 'ul|ol');
+  if (!o.pas.length) o.pas = tras('preparaci[oó]n|elaboraci[oó]n|c[oó]mo (?:hacer|preparar)|pasos', 'ol');
+  o.n = o.n || meta('og:title') || texto_((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(h) || [])[1]); o.img = o.img || foto1_(meta('og:image'));
+  o.ing = o.ing.slice(0, 80).map(t => t.slice(0, 400)); o.pas = o.pas.slice(0, 60).map(t => t.slice(0, 2500)); return o;
+}
+const PUBLICA = /^https:\/\/(?!localhost|\d+\.\d+\.\d+\.\d+|\[)[\w.-]+\.[a-z]{2,}(\/|\?|$)/i;
+function leer_(url) {
+  url = String(url || '').trim(); if (!PUBLICA.test(url)) throw new Error('El enlace debe empezar por https://');
+  const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) throw new Error('Esa web no deja leer la página (' + r.getResponseCode() + ').');
+  const o = deHtml_(r.getContentText(), url); if (!o.ing.length && !o.pas.length) throw new Error('En esa página no encuentro una receta.'); return o;
+}
+
+// ---------- Enlaces de Google Maps ----------
+const MAPS = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl|(?:www\.|maps\.|consent\.)?google\.[a-z.]{2,6})\//i;
+function deMaps_(u) {
+  const o = {}, d = s => { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } };
+  const c = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(u) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u); if (c) { o.lat = c[1]; o.lng = c[2]; }
+  const p = /\/maps\/place\/([^\/@?]+)/.exec(u) || /[?&]q=([^&]+)/.exec(u);
+  if (p) { const t = d(p[1]), g = /^(-?\d+\.\d+), ?(-?\d+\.\d+)$/.exec(t); if (g) { o.lat = g[1]; o.lng = g[2]; } else { const i = t.indexOf(', '); o.n = i < 0 ? t : t.slice(0, i); if (i > 0) o.dir = t.slice(i + 2); } }
+  return o;
+}
+function enlace_(u) {
+  u = String(u || '').trim(); if (!MAPS.test(u)) throw new Error('No parece un enlace de Google Maps.'); const ini = u;
+  for (let i = 0; i < 6; i++) {
+    const k = /^https:\/\/consent\.google\.[^?]+\?(?:.*&)?continue=([^&]+)/.exec(u); if (k) { u = decodeURIComponent(k[1]); continue; }
+    const o = deMaps_(u); if (o.n || o.lat) { o.maps = ini; return o; }
+    if (!MAPS.test(u)) break;
+    const h = UrlFetchApp.fetch(u, { followRedirects: false, muteHttpExceptions: true }).getHeaders(), l = h.Location || h.location; if (!l) break; u = Array.isArray(l) ? l[0] : l;
+  }
+  return { maps: ini };
+}
+
+// ---------- Entradas ----------
+function igual_(a, b) { a = String(a || ''); if (!b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < b.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+const dice_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+/** Para el widget. Sin opiniones, notas, fechas ni contenido de las recetas. */
+function doGet() {
+  const s = lee_('sitios'), r = lee_('recetas'), c = (t, n) => String(t || '').slice(0, n);
+  return dice_({ ok: true, vistos: s.filter(x => x.est === 'Visitado').length, sitios: s.filter(x => x.est !== 'Visitado').slice(-90).map(x => ({ id: x.id, n: c(x.n, 60), cat: c(x.cat, 30), dir: c(x.dir, 80) })), recetas: r.slice(-90).map(x => ({ id: x.id, n: c(x.n, 80), cat: c(x.cat, 30) })) });
+}
+function doPost(e) {
+  let q; try { q = JSON.parse(e.postData.contents); } catch (x) { return dice_({ ok: false, error: 'petición no válida' }); }
+  if (!q || !igual_(q.k, PropertiesService.getScriptProperties().getProperty('CLAVE'))) return dice_({ ok: false, error: 'clave' });
+  try {
+    if (q.op === 'buscar') return dice_({ ok: true, r: buscar_(q.q) });
+    if (q.op === 'leer') return dice_({ ok: true, r: leer_(q.u) });
+    if (q.op === 'enlace') return dice_({ ok: true, r: enlace_(q.u) });
+  } catch (x) { return dice_({ ok: false, error: String(x.message || x) }); }
+  const c = LockService.getScriptLock(); if (!c.tryLock(20000)) return dice_({ ok: false, error: 'ocupado' });
+  try {
+    if (q.op === 'todo') return dice_({ ok: true, r: { sitios: lee_('sitios'), recetas: lee_('recetas') } });
+    if (q.op === 'lote') { if (!HOJAS.hasOwnProperty(q.h)) throw new Error('hoja desconocida'); lote_(q.h, q.c.slice(0, 60)); SpreadsheetApp.flush(); return dice_({ ok: true }); }
+    return dice_({ ok: false, error: 'operación desconocida' });
+  } catch (x) { return dice_({ ok: false, error: String(x.message || x) }); } finally { c.releaseLock(); }
+}
