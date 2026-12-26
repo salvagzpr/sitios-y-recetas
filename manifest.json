@@ -1,0 +1,4 @@
+{"name":"Sitios y recetas","short_name":"Sitios","id":"./","start_url":"./","scope":"./","lang":"es","display":"standalone","background_color":"#1c3f94","theme_color":"#1c3f94",
+"icons":[{"src":"icono-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icono-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icono-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"Sitios","url":"./?v=sitios"},{"name":"Recetas","url":"./?v=recetas"}],
+"share_target":{"action":"./","method":"GET","params":{"title":"ctitulo","text":"ctexto","url":"curl"}}}
