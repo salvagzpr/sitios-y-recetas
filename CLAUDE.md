@@ -1,5 +1,7 @@
 # Sitios y recetas
 
+> Normas comunes de los proyectos personales: leer antes el CLAUDE.md de salvagzpr/ops (privado). Si hay conflicto, prevalecen las de este archivo.
+
 Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y recetas (buscar, modificar, compartir). Todo se da de alta, se cambia y se borra desde la aplicación.
 
 ## Normas de obligado cumplimiento
