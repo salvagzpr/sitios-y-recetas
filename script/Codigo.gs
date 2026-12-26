@@ -70,17 +70,36 @@ function halla_(x, f) { if (!x || typeof x !== 'object') return null; if (esRece
 function pasos_(v) { return lista_(v).reduce((o, x) => { if (typeof x === 'string') return o.concat(x.split(/\n+|<\/(?:p|li)>|<br\s*\/?>/i).map(texto_)); if (x && x.itemListElement) return o.concat(x.name && x['@type'] === 'HowToSection' ? [texto_(x.name) + ':'] : [], pasos_(x.itemListElement)); return o.concat(texto_(x && (x.text || x.name))); }, []).filter(String); }
 const dura_ = d => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(String(d || '')); if (!m) return ''; const t = (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0); return !t ? '' : t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + t % 60 + ' min' : ''); };
 function foto1_(v) { v = lista_(v)[0]; v = v && typeof v === 'object' ? lista_(v.url || v.contentUrl)[0] : v; return /^https:\/\/[^\s"'<>]+$/.test(v || '') ? v : ''; }
+/** Pasos bajo el título «Preparación», «Cómo hacer…»: listas con sus subtítulos o, si no hay, párrafos. Acaba en el siguiente título del mismo nivel. */
+function seccion_(h, items) {
+  const k = /<(h[2-6])[^>]*>([\s\S]*?)<\/\1>/gi; let c, ini;
+  while ((c = k.exec(h))) if (/preparacion|elaboracion|como (se )?(hace|prepara)|paso a paso|instrucciones/.test(llano_(c[2]))) { ini = c; break; }
+  if (!ini) return [];
+  const nivel = +ini[1][1], o = [], pp = [], re = /<(h[2-6]|ul|ol|p)(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi; re.lastIndex = ini.index + ini[0].length; let m, sub = '';
+  while ((m = re.exec(h))) {
+    const e = m[1].toLowerCase(), x = texto_(m[2]);
+    if (e[0] === 'h') { if (+e[1] <= nivel && (o.length || pp.length)) break; sub = x.replace(/[.:]+$/, '').slice(0, 58); if (/^(consejos|trucos|comentarios|notas|como conseguir|como acompanar|informacion)/.test(llano_(x))) break; }
+    else if (e === 'p') { if (x.length > 25 && x.length < 2500) pp.push(x); }
+    else { const it = items(m[2]); if (it.length) { if (sub) o.push(sub + ':'); sub = ''; o.push.apply(o, it); } }
+  }
+  return o.length > 1 ? o : pp;
+}
 /** Lee los datos estructurados de la página (schema.org/Recipe) y, si no los hay, las listas que siguen a «Ingredientes» y «Preparación». */
 function deHtml_(h, url) {
   let r = null; const re = /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi; let m;
   while (!r && (m = re.exec(h))) { try { r = halla_(JSON.parse(m[1].replace(/^\s*<!--|-->\s*$/g, '').replace(/[\u0000-\u001f]+/g, ' ')), 0); } catch (e) { } }
   const meta = p => { const a = new RegExp('<meta[^>]+(?:property|name)=["\']' + p + '["\'][^>]*>', 'i').exec(h), b = a && /content=(["'])([\s\S]*?)\1/i.exec(a[0]); return b ? texto_(b[2]) : ''; };
-  const sitio = meta('og:site_name') || url.replace(/^https:\/\/(www\.)?([^\/]+).*/, '$2');
+  const w = WEBS.filter(x => url.indexOf(x[1].replace(/^https:\/\/(www\.)?/, '')) > 0 || (/abc\.es\/recetasderechupete/.test(url) && /rechupete/.test(x[1])))[0], sitio = (w && w[0]) || meta('og:site_name') || url.replace(/^https:\/\/(www\.)?([^\/]+).*/, '$2');
   const o = { n: '', ing: [], pas: [], rac: '', t: '', img: '', fue: sitio, url };
   if (r) { o.n = texto_(r.name); o.ing = lista_(r.recipeIngredient || r.ingredients).map(texto_).filter(String); o.pas = pasos_(r.recipeInstructions); o.rac = texto_(lista_(r.recipeYield).map(String).sort((a, b) => b.length - a.length)[0]); o.t = dura_(r.totalTime) || dura_(r.cookTime); o.img = foto1_(r.image); }
-  const tras = (pat, eti) => { const k = new RegExp('<(h[1-6]|p|strong|div|span)[^>]*>(?:\\s|<[^>]+>)*[^<]{0,40}(?:' + pat + ')[^<]{0,80}<', 'gi'); let c; while ((c = k.exec(h))) { const z = h.slice(c.index, c.index + 30000), l = new RegExp('<(' + eti + ')[^>]*>([\\s\\S]*?)</\\1>', 'i').exec(z); if (l) { const it = (l[2].match(/<li[^>]*>[\s\S]*?(?=<li|$)/gi) || []).map(texto_).filter(t => t && t.length < 1500); if (it.length > 1) return it; } } return []; };
-  if (!o.ing.length) o.ing = tras('ingredientes', 'ul|ol');
-  if (!o.pas.length) o.pas = tras('preparaci[oó]n|elaboraci[oó]n|c[oó]mo (?:hacer|preparar)|pasos', 'ol');
+  // Sin datos estructurados completos: listas con nombre propio (class="ingredientes") o las que siguen a cada título.
+  const items = x => (x.match(/<li[^>]*>[\s\S]*?(?=<li|$)/gi) || []).map(texto_).filter(z => z && z.length < 1500);
+  const clase = pat => { const m = new RegExp('<(ul|ol)[^>]*class=["\'][^"\']*(?:' + pat + ')[^>]*>([\\s\\S]*?)</\\1>', 'i').exec(h); return m ? { it: items(m[2]), fin: m.index + m[0].length } : { it: [], fin: 0 }; };
+  const tras = pat => { const k = new RegExp('<(h[1-6]|p|strong|div|span)[^>]*>(?:\\s|<[^>]+>)*[^<]{0,40}(?:' + pat + ')[^<]{0,80}<', 'gi'); let c; while ((c = k.exec(h))) { const l = /<(ul|ol)[^>]*>([\s\S]*?)<\/\1>/i.exec(h.slice(c.index, c.index + 6000)); if (l) { const it = items(l[2]); if (it.length > 1) return { it, fin: c.index + l.index + l[0].length }; } } return { it: [], fin: 0 }; };
+  let li = clase('ingredient'); if (li.it.length < 2) li = tras('ingredientes');
+  if (li.it.length && (!o.ing.length || (!/\d/.test(o.ing.join('')) && /\d/.test(li.it.join(''))))) o.ing = li.it;
+  if (!o.pas.length) o.pas = clase('instruc|preparaci|elaboraci|directions|pasos').it;
+  if (!o.pas.length) o.pas = seccion_(h.slice(li.fin, li.fin + 60000), items);
   o.n = o.n || meta('og:title') || texto_((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(h) || [])[1]); o.img = o.img || foto1_(meta('og:image'));
   o.ing = o.ing.slice(0, 80).map(t => t.slice(0, 400)); o.pas = o.pas.slice(0, 60).map(t => t.slice(0, 2500)); return o;
 }
