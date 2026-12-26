@@ -5,7 +5,10 @@
 - 26/12/2026. Descartada la API de Google Maps: exige tarjeta y sus condiciones no permiten mostrar sus resultados en otro mapa. En su lugar, OpenStreetMap y «Compartir» desde Google Maps.
 - 26/12/2026. Descartada Cocina Casera: su `robots.txt` no permite consultar el buscador. TheMealDB, por ser en inglés.
 - 26/12/2026. Descartado el menú propio en la hoja, para no pedir un tercer permiso de Google.
+- 26/12/2026. Fotos de recetas con Gemini, el mismo sistema de «Inspiración». Descartado el reconocimiento de texto en el navegador (Tesseract): no sirve para manuscritos.
+- 26/12/2026. Registro de veces en pestaña propia, para no mezclar lo aprendido con el texto de la receta.
 
 # Pendientes
 
+- Poner la clave de Gemini y probar con un libro y un manuscrito reales.
 - Comprobar en el móvil: instalación desde Chrome, «Compartir» desde Google Maps y desde el navegador, ubicación y widget.

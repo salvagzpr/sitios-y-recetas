@@ -2,7 +2,7 @@
 
 - `index.html`: estructura y estilos. `datos.js`: conexión con la hoja. `app.js`: todo lo demás. `sw.js` y `manifest.json`: instalación, uso sin cobertura y recepción de enlaces compartidos.
 - **Guardado:** primero en el dispositivo y después en la hoja. Sin cobertura queda en cola. Si dos dispositivos cambian la misma ficha, gana el último en enviar.
-- **Hoja:** pestañas «Sitios» y «Recetas», una fila por ficha. Las columnas se localizan por su cabecera: se pueden mover, no renombrar.
+- **Hoja:** pestañas «Sitios», «Recetas» y «Veces», una fila por ficha. Las columnas se localizan por su cabecera: se pueden mover, no renombrar.
 
 ## Sitios
 
@@ -18,6 +18,20 @@
 - Se guarda la versión original aparte, para compararla o recuperarla.
 - **Raciones:** multiplica solo la cantidad con la que empieza cada ingrediente.
 - **Compartir:** texto completo y un enlace que lleva la receta comprimida tras `#receta=`. Quien lo abre no necesita cuenta y no ve nada más. No incluye «Mis notas».
+
+## Recetas desde una foto
+
+- Hasta cuatro páginas. Se reducen en el dispositivo a 2000 px y se envían al script (`foto_`), que las pasa a Gemini y recibe la receta en JSON.
+- `ORDEN` pide copiar sin completar ni convertir, y marcar con [?] o [ilegible] lo que no se lea bien. Las lecturas dudosas se muestran aparte, junto a la foto, antes de guardar.
+- `MODELOS`: si uno llega a su límite gratuito o se retira, se prueba el siguiente.
+- La clave la escribe el usuario en la aplicación una vez y el script la comprueba antes de guardarla. La página no puede volver a leerla.
+- En el uso gratuito, Google puede emplear lo enviado para mejorar sus productos: la aplicación lo avisa.
+
+## Veces que se ha hecho
+
+- Cada vez guarda fecha, valoración, resultado y qué cambiar.
+- Los cambios sin incorporar salen arriba de la receta, en «Para la próxima vez». «Pasarlo a la receta» abre la edición con el cambio a la vista y, al guardar, lo da por incorporado.
+- Al borrar una receta se borran sus veces. No se incluyen al compartir ni llegan al widget.
 
 ## Seguridad
 
