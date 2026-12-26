@@ -1,5 +1,5 @@
 // Permite instalar la aplicación y abrirla sin cobertura. Primero la red; si falla, la copia guardada.
-const C='syr-2',FIJOS=['./','index.html','app.js','datos.js','manifest.json','icono-192.png'];
+const C='syr-3',FIJOS=['./','index.html','app.js','datos.js','manifest.json','icono-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FIJOS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('syr-')&&k!=C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||!(u.origin==location.origin||u.host=='cdnjs.cloudflare.com'))return;

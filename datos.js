@@ -13,12 +13,12 @@ const almacen=h=>{const kd='syr-'+h,kc='syr-cola-'+h;let D=G(kd,{}),cola=G(kc,{}
   quita(id){delete D[id];cola[id]=null;P(kc,cola);P(kd,D);luego(700)},
   recibe(r){D=Object.fromEntries(r.map(x=>[x.id,x]));for(const[i,d]of Object.entries(cola))if(d)D[i]=d;else delete D[i];P(kd,D)},
   async envia(){for(let l;(l=Object.keys(cola).slice(0,40)).length;){const c=l.map(id=>({id,d:cola[id]})),antes=c.map(x=>JSON.stringify(x.d));await pide('lote',{h,c});l.forEach((id,i)=>{if(JSON.stringify(cola[id])==antes[i])delete cola[id]});P(kc,cola)}}}};
-const S=almacen('sitios'),R=almacen('recetas'),pend=()=>S.pend()+R.pend();
+const S=almacen('sitios'),R=almacen('recetas'),V=almacen('veces'),pend=()=>S.pend()+R.pend()+V.pend();
 const estado=e=>avisa(e?(e.message=='clave'?'El enlace personal ya no es válido.':pend()?'Cambios guardados en este dispositivo, pendientes de enviar a la hoja.':'Sin conexión con la hoja. Se muestran los últimos datos.'):'');
-async function envia(){clearTimeout(temp);if(enviando||!E)return;enviando=true;let err;try{await S.envia();await R.envia()}catch(e){err=e;temp=setTimeout(envia,30000)}enviando=false;estado(err)}
-return{hay:()=>!!E,sitios:S,recetas:R,pide,envia,pendientes:pend,al(f){avisa=f},
+async function envia(){clearTimeout(temp);if(enviando||!E)return;enviando=true;let err;try{await S.envia();await R.envia();await V.envia()}catch(e){err=e;temp=setTimeout(envia,30000)}enviando=false;estado(err)}
+return{hay:()=>!!E,sitios:S,recetas:R,veces:V,pide,envia,pendientes:pend,al(f){avisa=f},
   enlace:()=>E?location.origin+location.pathname+'#enlace='+encodeURIComponent(E.u+'|'+E.k):'',
   conecta(t){const n=lee(t);if(!n)return false;P('syr-enlace',E=n);return true},
-  async trae(){if(!E)return;try{const r=await pide('todo');S.recibe(r.sitios);R.recibe(r.recetas);await envia()}catch(e){estado(e)}}}
+  async trae(){if(!E)return;try{const r=await pide('todo');S.recibe(r.sitios);R.recibe(r.recetas);if(r.veces)V.recibe(r.veces);await envia()}catch(e){estado(e)}}}
 })();
 addEventListener('online',()=>DATOS.envia());
