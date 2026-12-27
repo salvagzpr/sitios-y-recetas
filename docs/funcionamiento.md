@@ -1,6 +1,8 @@
 # Funcionamiento
 
-- `index.html`: estructura y estilos. `datos.js`: conexión con la hoja. `app.js`: todo lo demás. `sw.js` y `manifest.json`: instalación, uso sin cobertura y recepción de enlaces compartidos.
+- `index.html`: estructura. `estilo.css`: aspecto. `datos.js`: conexión con la hoja y cola de envíos.
+- `js/dibujos.js`: iconos, fachadas y platos (SVG generados). `js/cielo.js`: hora y luz. `js/base.js`: ventanas, avisos y utilidades. `js/calle.js`: mapa y sitios. `js/mesa.js`: recetas. `js/cocina.js`: cocinar paso a paso. `js/app.js`: cambio de vista, opciones y arranque. Se cargan en ese orden y comparten variables globales.
+- `sw.js` y `manifest.json`: instalación, uso sin cobertura y recepción de enlaces compartidos. `fuentes/`: tipografías propias, sin pedir nada a Google Fonts.
 - **Guardado:** primero en el dispositivo y después en la hoja. Sin cobertura queda en cola. Si dos dispositivos cambian la misma ficha, gana el último en enviar.
 - **Hoja:** pestañas «Sitios», «Recetas» y «Veces», una fila por ficha. Las columnas se localizan por su cabecera: se pueden mover, no renombrar.
 
@@ -9,14 +11,20 @@
 - Búsqueda por nombre en Photon (datos de OpenStreetMap), con preferencia por la zona que muestra el mapa.
 - Lo que no esté en OpenStreetMap se trae compartiéndolo desde Google Maps o pegando el enlace. El script sigue el enlace corto y saca nombre, dirección y, si vienen, coordenadas. Con coordenadas pero sin dirección, la calle sale de Nominatim. Si no vienen, se busca el sitio en Photon y, si falla, la dirección en Nominatim: en ese caso la posición puede ser la de la calle.
 - Si no hay posición, se toca en el mapa.
-- El icono sale de las palabras de la categoría (`IC`).
+- El icono, el color y la fachada salen de las palabras de la categoría (`TIPOS` en `js/dibujos.js`).
+- La calle y el plano van unidos: al pasear por la calle se mueve el plano, y al tocar una banderola la calle va a ese bar. Un segundo toque abre la ficha.
+- El dado propone un sitio pendiente. La lupa abre el callejero, con todos los sitios.
+- Al dar de alta un sitio parecido a otro, avisa y ofrece verlo.
 
 ## Recetas
 
 - `buscar_`: consulta el buscador de las webs de `WEBS` (API de WordPress) y ordena por coincidencia del título.
 - `leer_`: lee los datos estructurados `schema.org/Recipe`; si faltan o están incompletos, las listas con clase propia o las que siguen a los títulos «Ingredientes», «Preparación» o «Cómo hacer…». Sirve también para cualquier enlace pegado o compartido.
+- Los ingredientes repartidos en varias listas seguidas se suman. Si aun así faltan ingredientes o pasos, la aplicación lo avisa antes de guardar.
 - Se guarda la versión original aparte, para compararla o recuperarla.
-- **Raciones:** multiplica solo la cantidad con la que empieza cada ingrediente.
+- **Raciones:** multiplica solo la cantidad con la que empieza cada ingrediente. Entiende fracciones, intervalos y el punto de los millares.
+- **Cocinar paso a paso:** un paso por pantalla, pantalla encendida y temporizadores sacados de los tiempos que cita el paso. Los temporizadores suenan solo con la aplicación abierta.
+- **Lista de la compra:** «Compartir lo que falta comprar» envía los ingredientes sin marcar.
 - **Compartir:** texto completo y un enlace que lleva la receta comprimida tras `#receta=`. Quien lo abre no necesita cuenta y no ve nada más. No incluye «Mis notas».
 
 ## Recetas desde una foto
@@ -39,7 +47,8 @@
 - Con la clave (POST) se lee y se escribe todo. Quien tenga el enlace personal puede leer y cambiar los datos. Para anularlo, borrar la propiedad CLAVE, ejecutar `preparar` y después `verEnlace`.
 - Sin clave (GET) se obtienen nombres, categorías y direcciones de lo pendiente, y nombres de recetas. Es lo que lee el widget. No permite escribir.
 
-## Widget
+## Guardar sin perder nada
 
-«Sitios y recetas», de Android, en la aplicación Claude. Propone un sitio pendiente y una receta; «Otra idea» cambia la propuesta. Un toque abre la ficha en esta aplicación (`?id=`).
-Su código no se guarda aquí porque contiene la dirección del script: está en el propio widget, en los artefactos de Claude.
+- El botón Atrás del móvil cierra la ventana abierta. Si hay cambios sin guardar, avisa y no la cierra.
+- Al borrar un sitio, una receta o una vez, aparece «Deshacer».
+- Cada petición tiene un tiempo límite. Si la clave deja de valer, se detienen los envíos y se pide el enlace nuevo; lo pendiente se conserva.

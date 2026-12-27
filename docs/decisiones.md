@@ -8,8 +8,7 @@
 - 26/12/2026. Fotos de recetas con Gemini, el mismo sistema de «Inspiración». Descartado el reconocimiento de texto en el navegador (Tesseract): no sirve para manuscritos.
 - 26/12/2026. Registro de veces en pestaña propia, para no mezclar lo aprendido con el texto de la receta.
 - 26/12/2026. Petición de Salvador: con el dispositivo ya vinculado, el enlace personal no debe estar a la vista. Queda plegado al final, porque solo se usa para otro dispositivo.
-
-# Pendientes
-
-- Poner la clave de Gemini y probar con un libro y un manuscrito reales.
-- Comprobar en el móvil: instalación desde Chrome, «Compartir» desde Google Maps y desde el navegador, ubicación y widget.
+- 27/12/2026. Rediseño completo, pedido por Salvador porque la primera versión incumplía la norma común de diseño. De tres propuestas eligió combinar las tres: calle, mantel y cocina de noche.
+- 27/12/2026. `app.js` se reparte en `js/`, sin herramientas de compilación: cada mundo en su archivo.
+- 27/12/2026. Platos y fachadas se dibujan por código. Descartadas las fotos de las webs de recetas como imagen principal: son ajenas, pesan y no existen en las recetas propias.
+- 27/12/2026. El código del widget sí se guarda en `widget/`, con la dirección del script sustituida por un marcador.
