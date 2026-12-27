@@ -96,7 +96,10 @@ function deHtml_(h, url) {
   // Sin datos estructurados completos: listas con nombre propio (class="ingredientes") o las que siguen a cada título.
   const items = x => (x.match(/<li[^>]*>[\s\S]*?(?=<li|$)/gi) || []).map(texto_).filter(z => z && z.length < 1500);
   const clase = pat => { const m = new RegExp('<(ul|ol)[^>]*class=["\'][^"\']*(?:' + pat + ')[^>]*>([\\s\\S]*?)</\\1>', 'i').exec(h); return m ? { it: items(m[2]), fin: m.index + m[0].length } : { it: [], fin: 0 }; };
-  const tras = pat => { const k = new RegExp('<(h[1-6]|p|strong|div|span)[^>]*>(?:\\s|<[^>]+>)*[^<]{0,40}(?:' + pat + ')[^<]{0,80}<', 'gi'); let c; while ((c = k.exec(h))) { const l = /<(ul|ol)[^>]*>([\s\S]*?)<\/\1>/i.exec(h.slice(c.index, c.index + 6000)); if (l) { const it = items(l[2]); if (it.length > 1) return { it, fin: c.index + l.index + l[0].length }; } } return { it: [], fin: 0 }; };
+  const tras = pat => { const k = new RegExp('<(h[1-6]|p|strong|div|span)[^>]*>(?:\\s|<[^>]+>)*[^<]{0,40}(?:' + pat + ')[^<]{0,80}<', 'gi'); let c; while ((c = k.exec(h))) { const l = /<(ul|ol)[^>]*>([\s\S]*?)<\/\1>/i.exec(h.slice(c.index, c.index + 6000)); if (l) { let it = items(l[2]), fin = c.index + l.index + l[0].length; if (it.length < 2) continue;
+      // Algunas webs reparten los ingredientes en varias listas seguidas: se suman hasta el siguiente título.
+      const re = /<(h[1-6]|ul|ol)(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi; re.lastIndex = fin; let m; while ((m = re.exec(h)) && m.index < fin + 1500 && m[1][0].toLowerCase() !== 'h') { it = it.concat(items(m[2])); fin = re.lastIndex; }
+      return { it, fin }; } } return { it: [], fin: 0 }; };
   let li = clase('ingredient'); if (li.it.length < 2) li = tras('ingredientes');
   if (li.it.length && (!o.ing.length || (!/\d/.test(o.ing.join('')) && /\d/.test(li.it.join(''))))) o.ing = li.it;
   if (!o.pas.length) o.pas = clase('instruc|preparaci|elaboraci|directions|pasos').it;
