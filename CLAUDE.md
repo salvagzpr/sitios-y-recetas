@@ -17,7 +17,9 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 - Nominatim y Photon: una consulta por búsqueda, nunca mientras se escribe.
 - Si cambia `script/Codigo.gs`: pegarlo en la hoja (Extensiones, Apps Script), ejecutar `preparar` si hay pestañas nuevas y publicar una versión nueva sobre la misma implementación. Una implementación nueva cambia la dirección y rompe el enlace y el widget.
 - Publicar primero el script y después la página.
-- Al cambiar `app.js` o `datos.js`, subir el número `?v=` en `index.html`; si cambian los archivos fijos, también `C` en `sw.js`.
+- Al cambiar cualquier `.js` o `estilo.css`, subir el número `?v=` en `index.html` y, con el mismo número, `V` y `C` en `sw.js`.
+- Diseño: seguir `docs/diseno.md`. Toda pantalla nueva pertenece a la calle, a la mesa o a la cocina; nada de fichas genéricas.
+- Lo que venga de la hoja, de una web o de un enlace se pinta siempre con `e()`.
 - Antes de publicar, pasar las pruebas de `docs/pruebas.md`.
 - Actualizar estos `.md` con cada cambio, sin esperar a que se pida.
 
@@ -30,5 +32,10 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 ## Índice
 
 - `docs/funcionamiento.md`: archivos, datos, script, búsquedas, seguridad y widget.
+- `docs/diseno.md`: idea visual, reglas y revisión de los tres rasgos que hay que evitar.
+- `docs/widget.md`: widget de Android.
 - `docs/pruebas.md`: cómo probar.
-- `docs/decisiones.md`: historial, descartes y pendientes.
+- `docs/revision-2026-12-27.md`: fallos encontrados y mejoras.
+- `docs/decisiones.md`: historial y descartes.
+- `docs/pendientes.md`: lo que falta.
+- `LICENCIAS.md`: tipografías y bibliotecas.

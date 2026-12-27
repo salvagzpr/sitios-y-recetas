@@ -1,6 +1,10 @@
 // Permite instalar la aplicación y abrirla sin cobertura. Primero la red; si falla, la copia guardada.
-const C='syr-3',FIJOS=['./','index.html','app.js','datos.js','manifest.json','icono-192.png'];
+const C='syr-5',L='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.',V='?v=5',
+FIJOS=['./','estilo.css'+V,'datos.js'+V,...['dibujos','cielo','base','calle','mesa','cocina','app'].map(x=>`js/${x}.js${V}`),...['bungee-latin-400','limelight-latin-400','yeseva-one-latin-400','shrikhand-latin-400','kalam-latin-400','kalam-latin-700','alegreya-sans-latin-400','alegreya-sans-latin-700','alegreya-sans-latin-800'].map(x=>`fuentes/${x}.woff2`),'manifest.json','icono-192.png',L+'js',L+'css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FIJOS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('syr-')&&k!=C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||!(u.origin==location.origin||u.host=='cdnjs.cloudflare.com'))return;
-  e.respondWith((u.origin==location.origin?fetch(e.request.url,{cache:'no-cache'}):fetch(e.request)).then(r=>{if(r.ok&&!/ctexto|curl|ctitulo/.test(u.search)){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||Response.error())))});
+// Primero la copia exacta. Ignorar la búsqueda (?id=, ?v=recetas) solo vale para la página: en los .js serviría una versión vieja.
+const copia=async r=>await caches.match(r)||(r.mode=='navigate'?await caches.match('./'):null)||Response.error();
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url),mia=u.origin==location.origin;if(e.request.method!='GET'||!(mia||u.host=='cdnjs.cloudflare.com'))return;
+  if(/\.woff2$/.test(u.pathname)||!mia)return e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r})));
+  e.respondWith(fetch(e.request.url,{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>{if(r.ok&&!u.search.match(/ctexto|curl|ctitulo|id=/)){const k=r.clone();caches.open(C).then(c=>c.put(e.request.mode=='navigate'?'./':e.request,k))}return r}).catch(()=>copia(e.request)))});
