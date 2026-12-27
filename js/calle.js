@@ -9,8 +9,9 @@ const finColoca=()=>{coloca=null;$('#coloca').hidden=true;document.body.classLis
 function empiezaColoca(id){const s=S.una(id),f=()=>{cambia('sitios');coloca=id;$('#coloca').hidden=false;$('#coloca span').textContent=`Toque en el plano dónde está ${s.n}.`;document.body.classList.add('colocando');setTimeout(()=>mapa?.invalidateSize(),350)};if(D.open){alCerrar=f;cierra()}else f()}
 const puntos=l=>l.filter(s=>num(s.lat)!=null&&num(s.lng)!=null);
 function encuadra(l){const p=puntos(l);if(!mapa||!p.length)return;
+  // En una ventana muy baja, los márgenes normales superan el alto del plano y el encuadre se iría fuera.
   // Un sitio muy alejado del resto (otra ciudad) no debe alejar el plano: se encuadra el grupo principal.
-  const med=k=>p.map(s=>+s[k]).sort((a,b)=>a-b)[p.length>>1],a=med('lat'),b=med('lng'),c=p.filter(s=>Math.abs(s.lat-a)<.45&&Math.abs(s.lng-b)<.6);mapa.fitBounds((c.length?c:p).map(s=>[+s.lat,+s.lng]),{paddingTopLeft:[46,70],paddingBottomRight:[46,46],maxZoom:15,animate:false})}
+  const med=k=>p.map(s=>+s[k]).sort((a,b)=>a-b)[p.length>>1],a=med('lat'),b=med('lng'),c=p.filter(s=>Math.abs(s.lat-a)<.45&&Math.abs(s.lng-b)<.6);mapa.fitBounds((c.length?c:p).map(s=>[+s.lat,+s.lng]),mapa.getSize().y<220?{paddingTopLeft:[110,44],paddingBottomRight:[46,4],maxZoom:15,animate:false}:{paddingTopLeft:[46,70],paddingBottomRight:[46,46],maxZoom:15,animate:false})}
 const km=s=>{if(!yo||num(s.lat)==null)return null;const r=Math.PI/180,a=Math.sin((s.lat-yo[0])*r/2)**2+Math.cos(yo[0]*r)*Math.cos(s.lat*r)*Math.sin((s.lng-yo[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
 const dist=k=>k<1?Math.round(k*100)*10+' m':k.toFixed(k<10?1:0).replace('.',',')+' km';
 const gmaps=s=>web(s.maps)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.n,s.dir].filter(Boolean).join(', '));
