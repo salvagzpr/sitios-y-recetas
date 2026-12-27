@@ -25,6 +25,8 @@ RED['https://c.es/r']={t:'<script type="application/ld+json">{"@type":"Recipe","
 r=pide('leer',{u:'https://c.es/r'}).r;assert.deepEqual([r.ing,r.pas],[['1 ajo','2 l de aceite'],['Uno','Dos']]);
 RED['https://d.es/r']={t:'<h3>Cómo hacer otra cosa</h3><h3>Ingredientes</h3><ul><li>1 a</li><li>2 b</li></ul><h2>Cómo hacer solomillo</h2><h3>Sellamos la carne</h3><ul><li>Cortar</li><li>Dorar</li></ul><h3>Salsa</h3><ul><li>Reducir</li></ul><h2>Cómo acompañar</h2><ul><li>Patatas</li></ul>'};
 r=pide('leer',{u:'https://d.es/r'}).r;assert.deepEqual(r.pas,['Sellamos la carne:','Cortar','Dorar','Salsa:','Reducir']);
+RED['https://f.es/r']={t:'<h3>Ingredientes</h3><ul><li>250 g de jamón</li><li>1 cebolla</li></ul><p>Bechamel</p><ul><li>500 ml de leche</li></ul><ul><li>3 huevos</li></ul><h2>Cómo hacer croquetas</h2><h3>Masa</h3><ul><li>Calentar</li></ul><ul><li>Mezclar</li></ul>'};
+r=pide('leer',{u:'https://f.es/r'}).r;assert.deepEqual([r.ing.length,r.pas],[4,['Masa:','Calentar','Mezclar']]);
 RED['https://www.pequerecetas.com']={t:JSON.stringify([{title:'Menú semanal con solomillo',url:'https://x.es/1'},{title:'Solomillo al whisky',url:'https://x.es/2'},{title:'Tarta',url:'https://x.es/3'}])};
 r=pide('buscar',{q:'solomillo al whisky'}).r;assert.deepEqual(r.map(x=>x.n),['Solomillo al whisky']);
 RED['https://maps.app.goo.gl/x']={l:'https://www.google.com/maps/place/Bar+Baratillo,+C.+Adriano,+20,+Sevilla/data=!4m2'};
