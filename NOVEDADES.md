@@ -3,6 +3,7 @@
 ## 27/12/2026 · La calle, la mesa y la cocina
 - Diseño nuevo: los sitios son bares de una calle con la luz de cada hora; las recetas, platos sobre un mantel.
 - Cocinar paso a paso, con temporizadores y la pantalla encendida.
+- El widget estrena el mismo diseño y cambia con la hora.
 - El dado propone adónde ir. La lupa abre un callejero con buscador.
 - Se puede deshacer un borrado, y la aplicación avisa antes de perder lo escrito.
 - Compartir solo lo que falta comprar.
