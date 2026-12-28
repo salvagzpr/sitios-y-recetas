@@ -2,15 +2,16 @@ const { painted, GROUND } = (() => {
   const front = null, places = () => [];
   // The art only draws: these names are empty in it.
   const art = (function (fetch, connector, claude, storage, location, app, widget, globalThis, action, openUrl, Painting) { return (() => {
-// 1 Composition: a tavern front seen flat from the street; a laid table in front of it, cut by the lower edge.
-// 2 Light: the sky of the hour from above left; at dusk and night the sign is a neon tube, window and door glow, and the cloth lies in lamp light.
-// 3 Lettering: the shop sign, wide gilt capitals and lower case with an engraved shade by day, tube light by night.
-// 4 Awning: folds between ribs, scalloped valance with the trade painted on it, cast shadow on the wall.
-// 5 Tiled plinth of small glazed star tiles, each with its own tone. 6 Iron balcony with geraniums, louvred shutters.
-// 7 Bunting: one pennant for each place still to visit. 8 Table: woven checks with folds, glazed plate with brush strokes, torn paper label.
+// 1 Composition: a whitewashed village bar seen flat from the street; its wooden counter in front, cut by the lower edge.
+// 2 Light: the sky of the hour from above left; at dusk and night lamps, lanterns, window and door glow.
+// 3 Name: on a panel of glazed tiles, or lettered on a canvas awning, by the length of the name. The valance carries type and town.
+// 4 House: lime wall, moulded trims, roof terrace, balcony with geraniums, iron grille, tiled plinth. Models: La Puebla del Rio.
+// 5 Paper lanterns: one for each place still to visit. 6 Counter: amber boards, steel edge, brass rail; glazed plate, torn paper label.
 const GROUND = "#2B1C2A";
 const SKY = [["#5E7FB4", "#E9A58B", "#FBDCA6"], ["#2F86C4", "#74B9DC", "#D3ECEC"], ["#33305F", "#B2486A", "#F6A25A"], ["#0B1230", "#1D2350", "#40336A"]];
 const TIPO = { sushi: ["#B62B2B", "#F6E9D2", "#E7D9BE"], burger: ["#CF4526", "#FFDF8A", "#E9B49A"], pizza: ["#2C7547", "#F8F0DD", "#EFD7A0"], queso: ["#D18F16", "#FFF1CC", "#C9694A"], jarra: ["#1B657F", "#F8EACB", "#EFC25A"], oliva: ["#23509C", "#F5F7F8", "#F3EBDC"], pez: ["#17717E", "#ECF6F0", "#EDB694"], hoja: ["#437A2E", "#F3F3DA", "#EAD6A8"], dulce: ["#C9607C", "#FFF1E6", "#A9CBC2"], taco: ["#BF3269", "#FFE08C", "#F0B75A"], carne: ["#7B1E2A", "#F3DDBB", "#E4BE8C"], tapa: ["#96202F", "#F7E9CD", "#F0C057"], otro: ["#33597A", "#F5E9D2", "#EBCF9A"] };
+const LONAS = ["#7D2433", "#1F5140", "#23405F"], MOLDURA = [["#D9982A", "#A86F14"], ["#A8492D", "#7B2F18"], ["#D3AE74", "#A98350"]], CAL = ["#FBF7EC", "#F7ECD4", "#FBF7EC"], MADERA = ["#6A371C", "#1F4F3B", "#7D4A26"];
+const kn = d => (d.sitio ?? "").length, esToldo = d => kn(d) % 2 === 0, lona = d => LONAS[kn(d) % 3], mol = d => MOLDURA[(kn(d) >> 1) % 3], cal = d => CAL[kn(d) % 3], madera = d => MADERA[(kn(d) >> 1) % 3];
 const hex = (s, k = 0) => { const n = parseInt(s.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return "#" + [n >> 16, n >> 8 & 255, n & 255].map(v => f(v).toString(16).padStart(2, "0")).join(""); };
 const rgb = s => { const n = parseInt(s.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const lin = (c, x0, y0, x1, y1, ...s) => { const g = c.createLinearGradient(x0, y0, x1, y1); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
@@ -25,15 +26,15 @@ function sky(c, w, h, d) {
   if (d.hora === 3) { c.seed(4); for (let i = 0; i < 40; i++) { c.globalAlpha = 0.3 + c.random() * 0.7; c.beginPath(); c.arc(c.random() * w, c.random() * h * 0.7, 0.4 + c.random() * 0.8, 0, 7); c.fillStyle = "#FFF6DC"; c.fill(); } c.globalAlpha = 1; }
   const x = w - 34, y = 24; const g = c.createRadialGradient(x, y, 2, x, y, 60); g.addColorStop(0, d.hora === 3 ? "rgba(255,244,214,.5)" : "rgba(255,240,190,.75)"); g.addColorStop(1, "rgba(255,230,180,0)"); c.fillStyle = g; c.fillRect(x - 60, y - 60, 120, 120);
 }
-function garland(c, x, y, w, d) {
-  const n = Math.min(d.quedan ?? 0, Math.floor(w / 15)), dip = 5, at = t => y + 4 * dip * t * (1 - t), col = ["#D8382E", "#F4C542", "#1F7A8C", "#F7EEDB", "#3E8E4F"];
+function garland(c, x, y, w, d) { // farolillos de feria: uno por cada sitio pendiente
+  const n = Math.min(d.quedan ?? 0, Math.floor(w / 17)), dip = 4, at = t => y + 4 * dip * t * (1 - t), col = ["#D8382E", "#F7F1E0", "#3E8E4F", "#F4C542", "#2A62B0"];
   c.strokeStyle = "rgba(30,18,28,.85)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + w / 2, y + 2 * dip, x + w, y); c.stroke();
-  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, px = x + w * t, py = at(t), q = 5.2, L = 11; c.fillStyle = "rgba(20,10,20,.25)"; c.beginPath(); c.moveTo(px - q + 2, py + 2); c.lineTo(px + q + 2, py + 2); c.lineTo(px + 2, py + L + 2); c.fill();
-    c.fillStyle = lin(c, px - q, 0, px + q, 0, hex(col[i % 5], 0.12), hex(col[i % 5], -0.22)); c.beginPath(); c.moveTo(px - q, py); c.lineTo(px + q, py); c.lineTo(px, py + L); c.fill(); }
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, px = x + w * t, py = at(t) + 7.5, k = col[i % 5]; if (lit(d)) { const g = c.createRadialGradient(px, py, 2, px, py, 13); g.addColorStop(0, "rgba(255,214,130,.6)"); g.addColorStop(1, "rgba(255,190,90,0)"); c.fillStyle = g; c.fillRect(px - 13, py - 13, 26, 26); }
+    c.fillStyle = lin(c, px - 6, 0, px + 6, 0, hex(k, 0.25), hex(k, -0.2)); c.beginPath(); c.ellipse(px, py, 6.2, 5.6, 0, 0, 7); c.fill(); c.strokeStyle = "rgba(60,20,20,.35)"; c.lineWidth = 0.7; c.beginPath(); for (const q of [-3, 0, 3]) { c.moveTo(px - 5.6, py + q); c.lineTo(px + 5.6, py + q); } c.stroke(); c.fillStyle = "#3A2524"; c.fillRect(px - 2.2, py - 6.6, 4.4, 1.6); c.fillRect(px - 2.2, py + 5, 4.4, 1.6); }
 }
 function balcony(c, cx, y, h, d) {
   const w = 34, x = cx - w / 2, on = lit(d);
-  box(c, x - 5, y - 5, w + 10, h + 5, "#FBF3E2"); box(c, x - 5, y - 5, w + 10, 2, "rgba(80,40,30,.35)"); box(c, x - 1, y - 1, w + 2, h + 1, "#2A1B22");
+  box(c, x - 5, y - 3, w + 10, h + 3, mol(d)[0]); box(c, x - 9, y - 6, w + 18, 3, mol(d)[1]); c.fillStyle = mol(d)[0]; c.beginPath(); c.moveTo(x - 8, y - 6); c.quadraticCurveTo(x, y - 8, x + 3, y - 14); c.lineTo(x + w - 3, y - 14); c.quadraticCurveTo(x + w, y - 8, x + w + 8, y - 6); c.fill(); box(c, x - 1, y - 1, w + 2, h + 1, "#2A1B22");
   box(c, x, y, w, h, on ? lin(c, 0, y, 0, y + h, "#FFE29A", "#F39B3E") : lin(c, x, y, x + w, y + h, "#8FB6C6", "#38576B"));
   for (const s of [0, 1]) { const sx = s ? x + w - 9 : x; box(c, sx, y, 9, h, "#2F6B57"); c.fillStyle = "rgba(10,40,32,.5)"; for (let i = 3; i < h - 2; i += 3) c.fillRect(sx + 1.5, y + i, 6, 1); }
   box(c, cx - 0.8, y, 1.6, h, "#3A2524");
@@ -41,30 +42,20 @@ function balcony(c, cx, y, h, d) {
   c.strokeStyle = "#1D1519"; c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i <= 10; i++) { const q = bx + bw * i / 10; c.moveTo(q, by); c.lineTo(q, by - 17); } c.moveTo(bx, by - 17); c.lineTo(bx + bw, by - 17); c.moveTo(bx, by - 13); c.lineTo(bx + bw, by - 13); c.stroke();
   c.seed(cx | 0); for (const [tone, n, r] of [["#2F6A35", 26, 3], ["#549149", 18, 2.3], ["#D92F45", 15, 2], ["#FF7A86", 8, 1.2]]) { c.fillStyle = tone; c.beginPath(); for (let i = 0; i < n; i++) { const q = bx + 3 + c.random() * (bw - 6), v = by - 19 + c.random() * 11; c.moveTo(q + r, v); c.arc(q, v, r, 0, 7); } c.fill(); }
 }
-function sign(c, x, y, w, h, d) {
-  const [a, b] = TIPO[d.tipo] || TIPO.otro, on = lit(d), t = d.sitio ?? "—";
-  c.layer({ shadowColor: "rgba(30,10,20,.55)", shadowBlur: 7, shadowOffsetX: 2, shadowOffsetY: 4 }, () => box(c, x, y, w, h, "#3A211D"));
-  box(c, x, y, w, h, lin(c, x, y, x, y + h, "#E8BE62", "#8A5A1E", "#D9A646")); box(c, x + 3, y + 3, w - 6, h - 6, "#2A1518");
-  const face = on ? "#1A1026" : hex(a, -0.22); box(c, x + 4, y + 4, w - 8, h - 8, lin(c, x, y, x + w, y + h, hex(face, on ? 0.06 : 0.1), hex(face, -0.25)));
-  c.strokeStyle = on ? "rgba(255,170,90,.35)" : hex(b, -0.12); c.lineWidth = 0.9; c.strokeRect(x + 7.5, y + 7.5, w - 15, h - 15);
-  for (const [px, py] of [[x + 7.5, y + 7.5], [x + w - 7.5, y + 7.5], [x + 7.5, y + h - 7.5], [x + w - 7.5, y + h - 7.5]]) { c.beginPath(); c.arc(px, py, 3.4, 0, 7); c.fillStyle = face; c.fill(); c.stroke(); }
-  const font = z => `700 ${z}px noto-serif`, f = fit(c, t, w - 28, h - 17, 40, 14, 4, font), lh = f.z * 1.1; c.font = font(f.z); c.textAlign = "center"; c.textBaseline = "middle";
-  const each = go => f.l.forEach((l, i) => go(l, x + w / 2, y + h / 2 + (i - (f.l.length - 1) / 2) * lh + f.z * 0.03));
-  if (on) {
-    const tube = hex(a, 0.45); const glow = f.z > 21 ? 1 : 0.28; c.layer({ filter: "blur(6px)", globalAlpha: glow }, () => each((l, X, Y) => { c.fillStyle = hex(a, 0.2); c.fillText(l, X, Y); }));
-    c.layer({ filter: "blur(2px)", globalAlpha: glow * 0.85 }, () => each((l, X, Y) => { c.strokeStyle = tube; c.lineWidth = 1.6; c.strokeText(l, X, Y); }));
-    each((l, X, Y) => { c.fillStyle = "#FFF3DC"; c.fillText(l, X, Y); });
-  } else { each((l, X, Y) => { c.fillStyle = "rgba(20,4,8,.75)"; c.fillText(l, X + 1.4, Y + 1.8); }); c.fillStyle = lin(c, 0, y + 6, 0, y + h - 6, "#FFF6DA", "#F6D588"); each((l, X, Y) => c.fillText(l, X, Y)); }
+function sign(c, x, y, w, h, d) { // retablo de azulejos, o el nombre rotulado en la lona del toldo
+  const t = d.sitio ?? "—", font = z => `700 ${z}px noto-serif`, put = (f, X, Y, col) => { c.font = font(f.z); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = col; f.l.forEach((l, i) => c.fillText(l, X, Y + (i - (f.l.length - 1) / 2) * f.z * 1.1 + f.z * 0.03)); };
+  if (esToldo(d)) { const q = lona(d), W = w + 10, X = x - 5, H = h + 3; box(c, X + 5, y + H, W - 10, 4, "rgba(20,5,10,.4)"); c.fillStyle = lin(c, 0, y, 0, y + 11, hex(q, 0.32), hex(q, 0.16)); c.beginPath(); c.moveTo(X + 7, y); c.lineTo(X + W - 7, y); c.lineTo(X + W, y + 11); c.lineTo(X, y + 11); c.fill(); box(c, X, y + 11, W, H - 11, lin(c, 0, y + 11, 0, y + H, hex(q, 0.07), hex(q, -0.14)));
+    for (const k of [0.25, 0.5, 0.75]) box(c, X + W * k, y + 11, 1.4, H - 11, "rgba(0,0,0,.12)"); const f = fit(c, t, w - 18, h - 14, 40, 14, 4, font); put(f, x + w / 2 + 1, y + 18 + (H - 11) / 2 + 1.6, "rgba(20,4,8,.6)"); put(f, x + w / 2, y + 18 + (H - 11) / 2, "#F8EBCB"); return; }
+  c.layer({ shadowColor: "rgba(30,10,20,.5)", shadowBlur: 5, shadowOffsetX: 1, shadowOffsetY: 3 }, () => box(c, x, y, w, h, "#7A4A24")); const X = x + 2.5, Y = y + 2.5, W = w - 5, H = h - 5; box(c, X, Y, W, H, "#23509C");
+  c.strokeStyle = "#F2C23F"; c.lineWidth = 3; c.setLineDash([4, 4]); c.strokeRect(X + 3.6, Y + 3.6, W - 7.2, H - 7.2); c.setLineDash([]); const a = X + 7, b = Y + 7, A = W - 14, B = H - 14; box(c, a, b, A, B, lin(c, a, b, a + A, b + B, "#FFFDF4", "#EFE8D4"));
+  c.seed(3); for (let i = 0; i * 19 < A; i++) for (let k = 0; k * 19 < B; k++) box(c, a + i * 19, b + k * 19, Math.min(18.3, A - i * 19), Math.min(18.3, B - k * 19), ["rgba(255,255,255,.35)", "rgba(210,200,175,.22)", "rgba(190,205,225,.2)"][c.random() * 3 | 0]);
+  c.strokeStyle = "rgba(35,80,156,.8)"; c.lineWidth = 0.9; c.strokeRect(a + 2.5, b + 2.5, A - 5, B - 5); const f = fit(c, t, A - 26, B - 8, 38, 14, 4, font); put(f, x + w / 2, y + h / 2, "#173F8C"); c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.moveTo(a, b + B); c.lineTo(a + B * 0.8, b); c.lineTo(a + B * 0.8 + 13, b); c.lineTo(a + 13, b + B); c.fill();
 }
-function awning(c, x, y, w, h, vh, d) {
-  const [a, b] = TIPO[d.tipo] || TIPO.otro, n = Math.max(7, Math.round(w / 21)) | 1, s = w / n, sp = 6, Y = y + h;
-  c.fillStyle = "rgba(35,12,20,.34)"; c.fillRect(x + 8, Y + vh - 4, w - 14, 11);
-  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, X = t => x + sp + (w - 2 * sp) * t; c.fillStyle = lin(c, 0, y, 0, Y, hex(i % 2 ? b : a, -0.1), hex(i % 2 ? b : a, 0.12)); c.beginPath(); c.moveTo(X(t0), y); c.lineTo(X(t1), y); c.lineTo(x + w * t1, Y); c.lineTo(x + w * t0, Y); c.fill();
-    c.fillStyle = "rgba(40,10,20,.12)"; c.beginPath(); c.moveTo(X(t1) - 2, y); c.lineTo(X(t1), y); c.lineTo(x + w * t1, Y); c.lineTo(x + w * t1 - 5, Y); c.fill(); }
-  const edge = hex(b, 0.15); c.fillStyle = lin(c, 0, Y, 0, Y + vh, hex(b, -0.06), edge); c.beginPath(); c.moveTo(x, Y); c.lineTo(x + w, Y); c.lineTo(x + w, Y + vh - 4); for (let i = n; i > 0; i--) c.quadraticCurveTo(x + s * (i - 0.5), Y + vh + 5, x + s * (i - 1), Y + vh - 4); c.closePath(); c.fill();
-  c.strokeStyle = a; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + w, Y + vh - 4); for (let i = n; i > 0; i--) c.quadraticCurveTo(x + s * (i - 0.5), Y + vh + 5, x + s * (i - 1), Y + vh - 4); c.stroke();
-  box(c, x, Y - 0.6, w, 1.4, "rgba(60,20,20,.35)");
-  const t = d.clase ?? "—", font = z => `600 ${z}px sans-serif-condensed`; let l = t; c.font = font(14.5); if (c.measureText(l).width > w - 20) c.font = font(13); if (c.measureText(l).width > w - 16) l = t.split(" · ")[0]; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#2B1319"; c.fillText(l, x + w / 2, Y + vh / 2 - 1.5, w - 14);
+function awning(c, x, y, w, h, vh, d) { // lona lisa: sigue al rótulo, o toldo claro bajo el retablo
+  const to = esToldo(d), q = to ? lona(d) : "#DAC8A4", Y = y + h, n = Math.max(7, Math.round(w / 15)), s = w / n; c.fillStyle = "rgba(35,12,20,.32)"; c.fillRect(x + 8, Y + vh - 4, w - 14, 11);
+  if (to) box(c, x, y, w, h + 1, lin(c, 0, y, 0, Y, hex(q, -0.12), hex(q, -0.02))); else { c.fillStyle = lin(c, 0, y, 0, Y, hex(q, -0.1), hex(q, 0.2)); c.beginPath(); c.moveTo(x + 8, y); c.lineTo(x + w - 8, y); c.lineTo(x + w, Y); c.lineTo(x, Y); c.fill(); for (const k of [0.33, 0.67]) { c.strokeStyle = "rgba(70,45,20,.16)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 8 + (w - 16) * k, y); c.lineTo(x + w * k, Y); c.stroke(); } }
+  c.fillStyle = lin(c, 0, Y, 0, Y + vh, hex(q, to ? 0.05 : 0.28), hex(q, to ? -0.06 : 0.12)); c.beginPath(); c.moveTo(x, Y); c.lineTo(x + w, Y); c.lineTo(x + w, Y + vh - 4); for (let i = n; i > 0; i--) c.quadraticCurveTo(x + s * (i - 0.5), Y + vh + 4, x + s * (i - 1), Y + vh - 4); c.closePath(); c.fill(); box(c, x, Y - 0.6, w, 1.3, "rgba(30,10,10,.3)");
+  const t = d.clase ?? "—", font = z => `600 ${z}px sans-serif-condensed`; let l = t; c.font = font(14.5); if (c.measureText(l).width > w - 20) c.font = font(13); if (c.measureText(l).width > w - 16) l = t.split(" · ")[0]; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = to ? "#FBF0D4" : "#4A1D18"; c.fillText(l, x + w / 2, Y + vh / 2 - 1.5, w - 14);
 }
 function plinth(c, x, y, w, h) {
   c.seed(7); const z = 9; box(c, x, y, w, h, "#E9E1CC"); const P = [[], []].map(() => new Path2D()); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
@@ -72,16 +63,19 @@ function plinth(c, x, y, w, h) {
   c.fillStyle = "#23509C"; c.fill(P[0]); c.fillStyle = "#D8942A"; c.fill(P[1]); c.restore(); box(c, x, y - 4, w, 4, "#2F6B57"); box(c, x, y - 4, w, 1, "rgba(255,255,255,.4)");
 }
 function door(c, x, y, w, h, d) {
-  const [a] = TIPO[d.tipo] || TIPO.otro, on = lit(d); box(c, x - 5, y, w + 10, h, "#DCC8A2"); box(c, x - 1, y, w + 2, h, "#1E1218");
-  for (const s of [0, 1]) { const X = x + s * w / 2 + 0.8, W = w / 2 - 1.6; box(c, X, y, W, h, lin(c, X, 0, X + W, 0, hex(a, 0.08), hex(a, -0.25)));
-    box(c, X + 4, y + 5, W - 8, 22, on ? lin(c, 0, y, 0, y + 27, "#FFE7A6", "#F2963B") : "#53788A"); for (let q = y + 33; q < y + h - 6; q += 24) { box(c, X + 4, q, W - 8, 18, "rgba(0,0,0,.28)"); box(c, X + 5.5, q + 1.5, W - 11, 15, hex(a, 0.05)); } }
-  c.beginPath(); c.arc(x + w / 2 - 5, y + 34, 2, 0, 7); c.fillStyle = "#F0C65A"; c.fill();
+  const a = madera(d), on = lit(d), [m, q] = mol(d); box(c, x - 6, y, w + 12, h, m); box(c, x + w + 4, y, 2, h, q); box(c, x - 1, y, w + 2, h, "#1E1218");
+  for (const s of [0, 1]) { const X = x + s * w / 2 + 0.8, W = w / 2 - 1.6; box(c, X, y, W, h, lin(c, X, 0, X + W, 0, hex(a, 0.1), hex(a, -0.22)));
+    box(c, X + 4, y + 7, W - 8, 21, on ? lin(c, 0, y, 0, y + 27, "#FFE7A6", "#F2963B") : "#53788A"); for (let k = y + 34; k < y + h - 6; k += 24) { box(c, X + 4, k, W - 8, 18, "rgba(0,0,0,.3)"); box(c, X + 5.5, k + 1.5, W - 11, 15, hex(a, 0.07)); } }
+  for (const k of [-4, 4]) { c.beginPath(); c.arc(x + w / 2 + k, y + 31, 1.8, 0, 7); c.fillStyle = "#F0C65A"; c.fill(); }
 }
 function pane(c, x, y, w, h, d) {
   const on = lit(d); box(c, x - 4, y, w + 8, h + 4, "#4A2A22"); box(c, x, y, w, h, on ? lin(c, 0, y, 0, y + h, "#FFE9AE", "#F3A048", "#C9602C") : lin(c, x, y, x + w, y + h, "#A9CBD2", "#456A7C"));
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.fillStyle = on ? "rgba(70,25,18,.75)" : "rgba(30,45,55,.6)"; for (let i = 0, X = x + 6; X < x + w; X += 11, i++) { const H = 12 + (i * 7) % 9; c.beginPath(); c.rect(X, y + h - H, 6, H); c.rect(X + 1.8, y + h - H - 6, 2.4, 7); c.fill(); }
   if (!on) { c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.moveTo(x + 6, y); c.lineTo(x + 20, y); c.lineTo(x + 2, y + h); c.lineTo(x - 12, y + h); c.fill(); } c.restore(); box(c, x + w / 2 - 1.5, y, 3, h, "#4A2A22");
+  c.strokeStyle = "#1B1519"; c.fillStyle = "#1B1519"; const n = Math.round((w + 8) / 9), z = (w + 8) / n; c.lineWidth = 1.5; c.beginPath(); for (let k = 0; k <= n; k++) { c.moveTo(x - 4 + k * z, y + 4); c.lineTo(x - 4 + k * z, y + h + 5); } c.stroke(); c.lineWidth = 2.2; c.beginPath(); for (const k of [y + h * 0.42, y + h * 0.78, y + h + 4]) { c.moveTo(x - 5, k); c.lineTo(x + w + 5, k); } c.stroke(); // reja de nudos
+  for (const Y of [y + h * 0.42, y + h * 0.78]) for (let k = 1; k < n; k += 2) { const X = x - 4 + k * z; c.beginPath(); c.moveTo(X - 3, Y); c.lineTo(X, Y - 4); c.lineTo(X + 3, Y); c.lineTo(X, Y + 4); c.fill(); }
+  box(c, x - 9, y + h + 5, w + 18, 5, mol(d)[0]); box(c, x - 9, y + h + 9, w + 18, 2, mol(d)[1]);
 }
 // The number of places left, on a domed enamel plate.
 function enamel(c, x, y, w, h, d) {
@@ -91,33 +85,36 @@ function enamel(c, x, y, w, h, d) {
   c.fillStyle = "#FFFDF4"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${h * 0.46}px noto-serif`; c.fillText(d.quedan == null ? "—" : String(d.quedan), x + w / 2, y + h * 0.36); c.font = "600 13px sans-serif-condensed"; c.fillText(d.quedanDe, x + w / 2, y + h * 0.76, w - 8);
 }
 // The board that turns the idea over.
-function turn(c, x, y, w, h, d) {
-  c.layer({ shadowColor: "rgba(20,5,10,.6)", shadowBlur: 6, shadowOffsetX: 1, shadowOffsetY: 4 }, () => { c.beginPath(); c.roundRect(x, y, w, h, 5); c.fillStyle = "#5B3219"; c.fill(); });
-  c.save(); c.beginPath(); c.roundRect(x, y, w, h, 5); c.clip(); box(c, x, y, w, h, lin(c, x, y, x, y + h, "#F9D06A", "#E7A72F")); c.strokeStyle = "rgba(150,80,10,.22)"; c.lineWidth = 0.8; for (let i = 0; i < 7; i++) { const Y = y + 4 + i * (h / 7); c.beginPath(); c.moveTo(x, Y); c.bezierCurveTo(x + w * 0.3, Y + 4, x + w * 0.6, Y - 4, x + w, Y + 2); c.stroke(); } c.restore();
-  c.strokeStyle = "#6B2A17"; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x + 3.5, y + 3.5, w - 7, h - 7, 3); c.stroke();
-  c.font = `700 ${w < 125 ? 14 : 16}px noto-serif`; c.textBaseline = "middle"; c.textAlign = "left"; const tw = c.measureText(d.otra).width, g = 18, X = x + (w - tw - g - 5) / 2, Y = y + h / 2; c.fillStyle = "#3A1410"; c.fillText(d.otra, X + g + 5, Y + 0.5, w - 34);
-  c.strokeStyle = "#8F1D2C"; c.lineWidth = 2.4; c.lineCap = "round"; c.beginPath(); c.arc(X + 8, Y, 6.5, -2.4, 2.1); c.stroke(); c.beginPath(); c.moveTo(X + 1, Y - 9); c.lineTo(X + 2.4, Y - 3.6); c.lineTo(X + 7.4, Y - 5.4); c.stroke(); c.lineCap = "butt";
+function turn(c, x, y, w, h, d) { // loseta esmaltada
+  c.layer({ shadowColor: "rgba(20,5,10,.6)", shadowBlur: 6, shadowOffsetX: 1, shadowOffsetY: 4 }, () => { c.beginPath(); c.roundRect(x, y, w, h, 3); c.fillStyle = "#EDE5D0"; c.fill(); }); c.beginPath(); c.roundRect(x, y, w, h, 3); c.fillStyle = lin(c, x, y, x + w, y + h, "#FFFEF7", "#F1E9D4"); c.fill();
+  c.strokeStyle = "#23509C"; c.lineWidth = 2.6; c.strokeRect(x + 5, y + 5, w - 10, h - 10); c.strokeStyle = "#F2C23F"; c.lineWidth = 1.2; c.strokeRect(x + 8, y + 8, w - 16, h - 16);
+  c.font = `700 ${w < 125 ? 13 : 16}px noto-serif`; c.textBaseline = "middle"; c.textAlign = "left"; const tw = c.measureText(d.otra).width, g = w < 125 ? 16 : 18, X = x + (w - tw - g - 5) / 2, Y = y + h / 2; c.fillStyle = "#173F8C"; c.fillText(d.otra, X + g + 5, Y + 0.5, w - 34);
+  c.strokeStyle = "#A02F22"; c.lineWidth = 2.4; c.lineCap = "round"; c.beginPath(); c.arc(X + 8, Y, 6.5, -2.4, 2.1); c.stroke(); c.beginPath(); c.moveTo(X + 1, Y - 9); c.lineTo(X + 2.4, Y - 3.6); c.lineTo(X + 7.4, Y - 5.4); c.stroke(); c.lineCap = "butt";
 }
 function wall(c, x, y, w, h, d) {
-  const p = (TIPO[d.tipo] || TIPO.otro)[2], [r, g, b] = rgb(p), k = [0.96, 1, 0.8, 0.5][d.hora], cool = [1, 1, 1.03, 1.35][d.hora];
+  const p = cal(d), [r, g, b] = rgb(p), k = [0.95, 0.99, 0.74, 0.44][d.hora], cool = [1, 1, 1.03, 1.3][d.hora];
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.shade(x, y, w, h, (X, Y) => { const n = c.noise(X / 26, Y / 26) * 0.05 + c.noise(X / 5, Y / 7) * 0.03 - (Y - y) / h * 0.08 - (X - x) / w * 0.06; return [(r + n) * k, (g + n) * k, (b + n) * k * cool]; }, 4500); c.restore();
 }
 // The house: bottom up, door zone, awning, sign; what is left above is balcony, bunting and sky.
+const lamp = (c, x, y, d) => { c.strokeStyle = "#1D2623"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 9, y - 4); c.quadraticCurveTo(x - 4, y - 12, x, y - 5); c.stroke(); if (lit(d)) { const g = c.createRadialGradient(x, y + 4, 2, x, y + 4, 34); g.addColorStop(0, "rgba(255,205,115,.8)"); g.addColorStop(1, "rgba(255,180,80,0)"); c.fillStyle = g; c.fillRect(x - 34, y - 30, 68, 68); } c.fillStyle = lit(d) ? "#FFE7A6" : "#E9E3CF"; c.beginPath(); c.moveTo(x - 6, y - 2); c.lineTo(x + 6, y - 2); c.lineTo(x + 4, y + 12); c.lineTo(x - 4, y + 12); c.fill(); c.fillStyle = "#1D2623"; c.beginPath(); c.moveTo(x - 8, y - 2); c.lineTo(x, y - 8); c.lineTo(x + 8, y - 2); c.fill(); c.fillRect(x - 5, y + 12, 10, 2.4); c.fillRect(x - 0.6, y - 2, 1.2, 14); };
+function roof(c, x, y, w, d) { // azotea con pretil, pilares y baranda
+  const [m, q] = mol(d), k = [0, 0, -0.2, -0.45][d.hora], b = y - 6, n = w > 220 ? 3 : 2; c.strokeStyle = "#1B1519"; c.lineWidth = 1.3; c.beginPath(); for (let i = x + 4; i < x + w; i += 6) { c.moveTo(i, b); c.lineTo(i, b - 12); } c.moveTo(x, b - 12); c.lineTo(x + w, b - 12); c.stroke();
+  for (let i = 0; i <= n; i++) { const X = x + i * (w - 15) / n; box(c, X, b - 15, 15, 15, hex(cal(d), k)); box(c, X + 11, b - 15, 4, 15, "rgba(60,30,20,.15)"); box(c, X - 2, b - 18, 19, 4, hex(m, k)); } box(c, x - 4, b, w + 8, 7, lin(c, 0, b, 0, b + 7, hex(m, k), hex(q, k))); box(c, x, b + 7, w, 4, "rgba(60,20,30,.25)");
+}
 function house(c, x, y, w, h, d, o) {
-  const X = x + 12, W = w - 24, dz = o.zone, vh = 22, ah = o.awn ?? 22, sy = y + h - dz - vh - ah, sh = o.sign, st = sy - sh - 3, top = o.top ?? Math.max(y + 24, 0), up = st - top;
-  wall(c, x, top, w, y + h - top + 2, d); const trim = "#FBF3E2"; if (o.top == null) { box(c, x - 4, top - 8, w + 8, 9, lin(c, 0, top - 8, 0, top + 1, trim, "#CDB891")); box(c, x, top + 1, w, 4, "rgba(60,20,30,.25)"); for (let i = x + 2; i < x + w - 4; i += 9) box(c, i, top + 1, 4.5, 3, trim); }
-  if (up > 54) { const n = w > 260 ? 3 : w > 150 ? 2 : 1, H = Math.min(66, up - 22); for (let i = 0; i < n; i++) balcony(c, x + w * (i + 0.5) / n, st - H - 9, H, d); }
-  if (dz > 24) { plinth(c, x, y + h - 26, w, 28); if (o.door) { const dw = 58; pane(c, X + 5, sy + ah + vh - 6, W - dw - 26, dz - 30, d); door(c, X + W - dw - 5, sy + ah + vh - 6, dw, dz + 8, d); } }
+  const X = x + 12, W = w - 24, dz = o.zone, vh = 22, ah = o.awn ?? 22, sy = y + h - dz - vh - ah, sh = o.sign, st = sy - sh - 3, top = o.top ?? Math.max(y + 32, 0), up = st - top;
+  wall(c, x, top, w, y + h - top + 2, d); if (o.top == null) { roof(c, x, top, w, d); }
+  if (up > 52) { const n = w > 260 ? 3 : w > 150 ? 2 : 1, H = Math.min(66, up - 22); for (let i = 0; i < n; i++) balcony(c, x + w * (i + 0.5) / n, st - H - 9, H, d); }
+  if (dz > 24) { plinth(c, x, y + h - 26, w, 28); if (o.door) { const dw = 58; pane(c, X + 5, sy + ah + vh - 6, W - dw - 26, dz - 30, d); door(c, X + W - dw - 5, sy + ah + vh - 6, dw, dz + 8, d); if (dz > 60) lamp(c, X + W - dw - 22, sy + ah + vh + 16, d); } }
   sign(c, X, st, W, sh, d); awning(c, X - 5, sy, W + 10, ah, vh, d);
   if (lit(d)) { const g = c.createRadialGradient(x + w / 2, st + sh / 2, 10, x + w / 2, st + sh / 2, w * 0.65); g.addColorStop(0, "rgba(255,150,80,.2)"); g.addColorStop(1, "rgba(255,120,80,0)"); c.save(); c.globalCompositeOperation = "screen"; c.fillStyle = g; c.fillRect(x, top, w, y + h - top); c.restore(); }
   if (o.flags) garland(c, x - 2, o.flags, w + 4, d);
 }
-function cloth(c, x, y, w, h, d) {
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); const k = [0.97, 1, 0.9, 0.72][d.hora], z = 17;
-  c.shade(x, y, w, h, (X, Y) => { const f = Math.sin(X / 37 + Y / 90 + c.noise(X / 60, Y / 60) * 1.4) * 0.05 + c.noise(X / 3, Y / 3) * 0.02, l = Math.max(0, 1 - Math.hypot(X - x - w * 0.42, Y - y - h * 0.4) / (w * 0.95)) * (d.hora > 1 ? 0.26 : 0.05), q = k + f - (d.hora > 1 ? 0.2 : 0) + l; return [0.98 * q, 0.94 * q, 0.86 * q]; }, 4500);
-  c.globalCompositeOperation = "multiply"; c.fillStyle = "rgba(196,38,44,.62)"; for (let i = 0; i * z * 2 < w + z; i++) c.fillRect(x + i * z * 2 - 6, y, z, h); for (let i = 0; i * z * 2 < h + z; i++) c.fillRect(x, y + i * z * 2 + 5, w, z);
-  c.globalCompositeOperation = "source-over"; c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 0.6; c.beginPath(); for (let i = x; i < x + w; i += 3) { c.moveTo(i, y); c.lineTo(i, y + h); } c.stroke(); c.restore();
+function cloth(c, x, y, w, h, d) { // la barra: tableros de madera entre listones de acero
+  const k = [0.97, 1, 0.86, 0.66][d.hora]; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.shade(x, y, w, h, (X, Y) => { const g = c.noise(X / 46, Y / 5) * 0.1 + Math.sin(Y / 4 + c.noise(X / 50, Y / 14) * 5) * 0.035, l = Math.max(0, 1 - Math.hypot(X - x - w * 0.42, Y - y - h * 0.35) / (w * 0.9)) * (d.hora > 1 ? 0.24 : 0.06), q = k + g + l; return [0.8 * q, 0.5 * q, 0.19 * q]; }, 4500);
+  for (let X = x + 24; X < x + w; X += 92) { box(c, X, y, 7, h, lin(c, X, 0, X + 7, 0, "#7F8587", "#E6EAEB", "#8C9295")); box(c, X + 7, y, 3, h, "rgba(40,15,5,.3)"); } c.restore();
 }
 const FOOD = {
   carne: (c, r) => { blob(c, r * 0.8, "#7A3014"); for (const [x, y, a] of [[-14, -11, -0.5], [6, 2, -0.35], [16, 18, -0.6]]) { c.save(); c.translate(x, y); c.rotate(a); oval(c, 0, 1.5, 17, 10, "#4B1D10"); oval(c, -1, -1, 15.5, 8.5, lin2(c, "#C9704A", "#8A3B24")); c.strokeStyle = "rgba(60,18,8,.55)"; c.lineWidth = 1.5; c.beginPath(); for (const i of [-7, -1, 5]) { c.moveTo(i, -7); c.lineTo(i + 4, 5); } c.stroke(); c.restore(); } for (let i = 0; i < 6; i++) { const a = 2 + i * 0.32; c.save(); c.translate(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.6); c.rotate(i * 1.3); box(c, -7, -3, 14, 6, lin(c, 0, -3, 0, 3, "#FFD56E", "#D9942A")); c.restore(); } },
@@ -145,15 +142,15 @@ function label(c, x, y, w, h, d) {
   c.layer({ shadowColor: "rgba(40,5,10,.55)", shadowBlur: 5, shadowOffsetX: 1, shadowOffsetY: 3 }, () => { path(); c.fillStyle = "#FFFAEC"; c.fill(); }); path(); c.fillStyle = lin(c, x, y, x + w, y + h, "#FFFCF1", "#F1E5C9"); c.fill();
   const font = z => `700 ${z}px noto-serif`, room = Math.floor((h - 8) / 14.6); let s = d.plato ?? "—"; c.font = font(13); if (wrap(c, s, w - 18).length > room) s = s.split(" (")[0]; while (wrap(c, s, w - 18).length > room && s.includes(" ")) s = s.replace(/…$/, "").split(" ").slice(0, -1).join(" ") + "…"; const f = fit(c, s, w - 18, h - 8, 22, 13, room, font); c.font = font(f.z); c.fillStyle = "#3A1620"; c.textAlign = "center"; c.textBaseline = "middle"; f.l.forEach((l, i) => c.fillText(l, x + w / 2, y + h / 2 + (i - (f.l.length - 1) / 2) * f.z * 1.12, w - 12));
 }
-const edge = (c, x, y, w) => { box(c, x, y - 5, w, 5, "rgba(25,8,14,.35)"); box(c, x, y, w, 2.5, "rgba(255,250,235,.85)"); };
+const edge = (c, x, y, w) => { box(c, x, y - 5, w, 5, "rgba(25,8,14,.35)"); box(c, x, y, w, 5, lin(c, 0, y, 0, y + 5, "#F4F6F6", "#A3A9AB")); box(c, x, y + 5, w, 5, lin(c, 0, y + 5, 0, y + 10, "#C9804A", "#6E3517")); box(c, x, y + 10, w, 3, "rgba(30,10,5,.35)"); for (let X = x + 26; X < x + w; X += 78) { box(c, X, y + 2, 9, 10, lin(c, 0, y + 2, 0, y + 12, "#FBE39A", "#B77F22")); } };
 
 function large(c, w, h, d) {
-  const T = h - 132, sg = Math.min(66, 50 + (h - 300) * 0.2); sky(c, w, T, d);
-  house(c, 14, 0, w - 28, T, d, { zone: Math.min(78, 46 + (h - 300) * 0.4), door: true, sign: sg, awn: 24, flags: 6 }); enamel(c, 30, T - 48, 78, 44, d);
+  const T = h - 132, sg = Math.min(54, 50 + (h - 300) * 0.2); sky(c, w, T, d);
+  house(c, 14, 0, w - 28, T, d, { zone: Math.min(60, 46 + (h - 300) * 0.4), door: true, sign: sg, awn: 24, flags: 6 }); enamel(c, 30, T - 48, 78, 44, d);
   cloth(c, -40, T, w + 80, 175, d); edge(c, -40, T, w + 80); plate(c, 70, T + 67, 58, d); label(c, 122, T + 12, w - 138, 58, d); turn(c, 146, h - 58, w - 162, 48, d);
 }
 function wide(c, w, h, d) {
-  const L = Math.round(w * 0.57), sg = Math.min(74, h - 104); sky(c, L, h, d); wall(c, -40, 24, L + 40, h + 40, d); box(c, -40, 20, L + 40, 5, "#FBF3E2"); front2(c, L, h, d, sg);
+  const L = Math.round(w * 0.57), sg = Math.min(74, h - 104); sky(c, L, h, d); wall(c, -40, 24, L + 40, h + 40, d); box(c, -40, 20, L + 40, 5, mol(d)[0]); front2(c, L, h, d, sg);
   cloth(c, L, -40, w - L + 40, h + 80, d); box(c, L - 6, -40, 6, h + 80, lin(c, L - 6, 0, L, 0, "rgba(25,8,14,0)", "rgba(25,8,14,.5)")); box(c, L, -40, 2.5, h + 80, "rgba(255,250,235,.85)");
   const R = (h - 66) * 0.5, X = L + (w - L) / 2; plate(c, X + 8, R - 6, R + 8, d); label(c, L + 10, h - 62 - 56, w - L - 24, 54, d); turn(c, L + 10, h - 61, w - L - 25, 47, d);
 }
@@ -162,10 +159,10 @@ function front2(c, L, h, d, sg) { // the shop front without its roof, for the na
 }
 function small(c, w, h, d) {
   if (d.turno === "mesa") { cloth(c, -40, -40, w + 80, h + 80, d); plate(c, w / 2, h * 0.27, h * 0.33, d); label(c, 14, h - 124, w - 28, 62, d); turn(c, 14, h - 58, w - 28, 48, d); return; }
-  const sg = h - 58 - 44 - 22; sky(c, w, 60, d); wall(c, -40, 20, w + 80, h + 60, d); box(c, -40, 16, w + 80, 5, "#FBF3E2"); plinth(c, -40, h - 40, w + 80, 80); sign(c, 12, 20, w - 24, sg, d); awning(c, 7, 22 + sg, w - 14, 20, 22, d); garland(c, -4, 0, w + 8, d); turn(c, 14, h - 58, w - 28, 48, d);
+  const sg = h - 58 - 44 - 22; sky(c, w, 60, d); wall(c, -40, 20, w + 80, h + 60, d); box(c, -40, 16, w + 80, 5, mol(d)[0]); plinth(c, -40, h - 40, w + 80, 80); sign(c, 12, 20, w - 24, sg, d); awning(c, 7, 22 + sg, w - 14, 20, 22, d); garland(c, -4, 0, w + 8, d); turn(c, 14, h - 58, w - 28, 48, d);
 }
 function tall(c, w, h, d) {
-  const T = h - 176, sg = Math.min(84, T - 58); sky(c, w, T, d); wall(c, -40, 24, w + 80, T, d); box(c, -40, 20, w + 80, 5, "#FBF3E2");
+  const T = h - 176, sg = Math.min(84, T - 58); sky(c, w, T, d); wall(c, -40, 24, w + 80, T, d); box(c, -40, 20, w + 80, 5, mol(d)[0]);
   const zone = Math.max(6, Math.min(56, T - 150)), sy = T - zone - 42; if (sy - sg > 88) { balcony(c, 46, 36, sy - sg - 48, d); balcony(c, w - 46, 36, sy - sg - 48, d); } if (zone > 40) { plinth(c, -40, T - 18, w + 80, 20); enamel(c, 14, T - zone + 6, 82, 42, d); door(c, w - 66, T - zone - 4, 46, zone + 4, d); } sign(c, 12, sy - sg - 2, w - 24, sg, d); awning(c, 7, sy, w - 14, 20, 22, d); garland(c, -4, 2, w + 8, d);
   cloth(c, -40, T, w + 80, 220, d); edge(c, -40, T, w + 80); plate(c, w / 2, T + 50, 56, d); label(c, 14, T + 62, w - 28, 54, d); turn(c, 14, h - 58, w - 28, 48, d);
 }
