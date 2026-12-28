@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · Icono nuevo
+- El icono es ahora un bar de noche sobre un mantel de cuadros, como el resto de la aplicación.
+
 ## 27/12/2026 · La calle, la mesa y la cocina
 - Diseño nuevo: los sitios son bares de una calle con la luz de cada hora; las recetas, platos sobre un mantel.
 - Cocinar paso a paso, con temporizadores y la pantalla encendida.
