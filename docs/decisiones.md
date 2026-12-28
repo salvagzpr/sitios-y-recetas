@@ -15,3 +15,5 @@
 - 28/12/2026. Icono rehecho según el diseño de la calle y la mesa: el rediseño del 27 había conservado el antiguo. Lleva `?v=` para que el móvil lo renueve.
 - 28/12/2026. Fachadas rehechas como bares de pueblo sevillano, con fotos de Salvador y calles de La Puebla del Río como modelo. Ver `docs/fachadas.md`.
 - 28/12/2026. Borrados, con el visto bueno de Salvador, el `app.js` antiguo de la raíz y las tipografías Bungee, Limelight y Shrikhand: ya no se usaban. Siguen en el historial de Git.
+- 28/12/2026. La aplicación pasa a llamarse «Comida». El repositorio, la dirección y la hoja conservan el nombre, para no romper enlaces ni instalaciones.
+- 28/12/2026. Datos y fachada real por sitio, sin servicios de pago. Ver `docs/datos-de-sitios.md`.
