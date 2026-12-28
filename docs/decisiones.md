@@ -14,3 +14,4 @@
 - 27/12/2026. El código del widget sí se guarda en `widget/`, con la dirección del script sustituida por un marcador.
 - 28/12/2026. Icono rehecho según el diseño de la calle y la mesa: el rediseño del 27 había conservado el antiguo. Lleva `?v=` para que el móvil lo renueve.
 - 28/12/2026. Fachadas rehechas como bares de pueblo sevillano, con fotos de Salvador y calles de La Puebla del Río como modelo. Ver `docs/fachadas.md`.
+- 28/12/2026. Borrados, con el visto bueno de Salvador, el `app.js` antiguo de la raíz y las tipografías Bungee, Limelight y Shrikhand: ya no se usaban. Siguen en el historial de Git.
