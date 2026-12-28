@@ -17,3 +17,4 @@
 - 28/12/2026. Borrados, con el visto bueno de Salvador, el `app.js` antiguo de la raíz y las tipografías Bungee, Limelight y Shrikhand: ya no se usaban. Siguen en el historial de Git.
 - 28/12/2026. La aplicación pasa a llamarse «Comida». El repositorio, la dirección y la hoja conservan el nombre, para no romper enlaces ni instalaciones.
 - 28/12/2026. Datos y fachada real por sitio, sin servicios de pago. Ver `docs/datos-de-sitios.md`.
+- 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
