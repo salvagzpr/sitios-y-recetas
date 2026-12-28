@@ -10,7 +10,7 @@ Teléfono, Web, Horario, Abierto desde, Curiosidad, Fuente de los datos y Fachad
 
 Al añadir un sitio, o con «Buscar datos y fachada». Solo rellena lo vacío. Por este orden:
 
-1. **OpenStreetMap** (Overpass): teléfono, web, horario y año, del local con el mismo nombre a menos de 90 m.
+1. **OpenStreetMap** (Overpass), desde la página (`datosOSM`): teléfono, web, horario y año, del local con el mismo nombre a menos de 90 m.
 2. **Gemini con búsqueda de Google**, si está la clave: lo mismo, una curiosidad y la fachada si alguna fuente la describe. Si no ha consultado fuentes, se descarta la respuesta.
 3. **La web del propio sitio:** teléfono, «desde 1965» y, si su foto principal es la fachada, sus rasgos leídos con Gemini.
 
@@ -30,6 +30,12 @@ Para una fachada fiel de un sitio nuevo, pedir a Claude que la mire en Street Vi
 
 - Fachada real en seis, vistas en Street View y en panorámicas de Google Maps. Faltan dos: uno sin dirección conocida y otro que ya no aparece en Google Maps.
 - El año de apertura solo consta en uno. En los demás no se ha encontrado una fuente fiable. La fecha de alta de una empresa no vale como año de apertura.
+
+## Comprobado con datos reales (28/12/2026)
+
+- OpenStreetMap tiene pocos datos de estos bares: teléfono y horario solo de uno de los siete.
+- La consulta a Overpass desde el script no da resultado; desde la página, sí. `osm_` sigue en el script como respaldo.
+- Sin clave de Gemini, los sitios que no estén en OpenStreetMap se quedan casi siempre sin datos.
 
 ## Descartado
 

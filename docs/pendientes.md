@@ -9,6 +9,7 @@ De Salvador:
 
 Por comprobar:
 
+- `pruebas/prueba.py` falla de forma esporádica (2 de unas 20 pasadas el 28/12/2026) al guardar una receta después de «Pasarlo a la receta»: la receta no se reabre. No reproducido a voluntad; causa sin aislar. Si ocurre en el móvil, anotar qué se veía.
 - La búsqueda con Gemini se ha probado solo con respuestas simuladas: falta hacerlo con la clave real.
 
 Posibles mejoras, sin decidir:
