@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · Logo nuevo sin desinstalar
+- El logo del móvil cambia por pasos hasta llegar al nuevo. Durante unos días puede verse una mezcla del antiguo y el nuevo.
+
 ## 28/12/2026 · El enlace personal conecta siempre
 - Abrir el enlace personal con la aplicación ya abierta no la conectaba. Ahora sí.
 
