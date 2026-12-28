@@ -33,6 +33,7 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 
 - `docs/funcionamiento.md`: archivos, datos, script, búsquedas, seguridad y widget.
 - `docs/diseno.md`: idea visual, reglas y revisión de los tres rasgos que hay que evitar.
+- `docs/fachadas.md`: modelos de fachada, referencias y descartes.
 - `docs/widget.md`: widget de Android.
 - `docs/pruebas.md`: cómo probar.
 - `docs/revision-2026-12-27.md`: fallos encontrados y mejoras.

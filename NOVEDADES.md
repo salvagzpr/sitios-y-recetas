@@ -1,5 +1,11 @@
 # Novedades
 
+## 28/12/2026 · Bares de aquí
+- La calle es ahora la de un pueblo sevillano: casas encaladas, azoteas, rejas, balcones con gitanillas y zócalos de azulejo, piedra o ladrillo.
+- El nombre de cada bar va en un retablo de azulejos, rotulado en el toldo o en una chapa pintada.
+- Abajo, una barra de madera con pasamanos de latón. Al entrar en un sitio se ve su barra.
+- El widget sigue el mismo diseño, con un farolillo de feria por cada sitio pendiente.
+
 ## 28/12/2026 · Icono nuevo
 - El icono es ahora un bar de noche sobre un mantel de cuadros, como el resto de la aplicación.
 
