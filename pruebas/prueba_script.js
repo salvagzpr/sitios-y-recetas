@@ -6,8 +6,8 @@ class Hoja{constructor(n){this.n=n;this.d=[];this.mr=1000}
  getRange(r,c,R=1,C=1){const s=this,o={getValues:()=>Array.from({length:R},(_,i)=>Array.from({length:C},(_,j)=>s.d[r-1+i]?.[c-1+j]??'')),getDisplayValues:()=>o.getValues().map(f=>f.map(String)),setValues:v=>{assert(v.length==R&&v.every(f=>f.length==C));v.forEach((f,i)=>f.forEach((x,j)=>(s.d[r-1+i]??=[])[c-1+j]=x));return o}};for(const k of['setNumberFormat','setFontWeight','setVerticalAlignment'])o[k]=()=>o;return o}}
 const L={h:[],getSheetByName:n=>L.h.find(h=>h.n==n)||null,insertSheet(n){const h=new Hoja(n);L.h.push(h);return h}},P={},RED={};
 global.SpreadsheetApp={getActive:()=>L,flush(){}};global.PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]||null,setProperty:(k,v)=>P[k]=v,deleteProperty:k=>delete P[k]})};
-global.Utilities={getUuid:()=>'12345678-1234-1234-1234-123456789012'};global.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};global.ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})};
-const resp=u=>{const k=Object.keys(RED).find(k=>u.startsWith(k)),v=RED[k]||{c:404,t:''};return{getResponseCode:()=>v.c||200,getContentText:()=>v.t||'',getHeaders:()=>v.l?{Location:v.l}:{}}};
+global.Utilities={base64Encode:()=>'QUJD',getUuid:()=>'12345678-1234-1234-1234-123456789012'};global.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};global.ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})};
+const resp=u=>{const k=Object.keys(RED).find(k=>u.startsWith(k)),v=RED[k]||{c:404,t:''};return{getResponseCode:()=>v.c||200,getContentText:()=>v.t||'',getBlob:()=>({getContentType:()=>'image/jpeg',getBytes:()=>v.foto||[]}),getHeaders:()=>v.l?{Location:v.l}:{}}};
 global.UrlFetchApp={fetch:resp,fetchAll:l=>l.map(x=>resp(x.url))};
 const S=new Function(fs.readFileSync(__dirname+'/../script/Codigo.gs','utf8')+';return{preparar,doPost,doGet}')();S.preparar();S.preparar();assert.equal(L.h.length,3);
 const pide=(op,x)=>S.doPost({postData:{contents:JSON.stringify({k:P.CLAVE,op,...x})}});
@@ -34,10 +34,13 @@ r=pide('todo').r.sitios[0];assert.deepEqual([r.tel,r.nota,r.n],['954000000','pri
 RED['https://overpass-api.de']={t:JSON.stringify({elements:[{tags:{name:'Bar Otro',phone:'1'}},{tags:{name:'Bar Baratillo',phone:'+34 954 21 91 43',opening_hours:'Mo-Fr 12:00-16:00; Su off',website:'https://bar.es'}}]})};
 RED['https://bar.es']={t:'<p>Tapas desde 1965</p><a href="tel:600">x</a>'};
 r=pide('datos',{s:{n:'Bar Baratillo',lat:'37.1',lng:'-5.9'}}).r;assert.deepEqual([r.tel,r.hor,r.ano,r.web,r.fuen,r.ia],['+34954219143','lun-vie 12:00-16:00; dom cerrado','1965','https://bar.es','OpenStreetMap, su web',false]);
-P.GEMINI='x'.repeat(30);const ia=(t,g=[1])=>RED['https://generativelanguage']={t:JSON.stringify({candidates:[{groundingMetadata:{groundingChunks:g},content:{parts:[{text:t}]}}]})};RED['https://overpass-api.de']={c:504};
-ia('Aquí: {"tel":"javascript:1","ano":"1890","dato":"<b>Uno</b>","fach":{"pared":"#ffffff","pl":9,"hueco":"\\"><script>","rot":{"t":"toldo","f":"#112233","l":"red"}}}');
-r=pide('datos',{s:{n:'Bar X'}}).r;assert.deepEqual([r.tel,r.ano,r.dato,r.fach.pl,r.fach.hueco,r.fach.rot.l,r.fach.o],[undefined,'1890','Uno',2,undefined,undefined,'ia']);
-ia('{"ano":"1890"}',[]);assert.equal(pide('datos',{s:{n:'Bar X'}}).r.ano,undefined);delete P.GEMINI;delete RED['https://generativelanguage'];
+P.GEMINI='x'.repeat(30);RED['https://overpass-api.de']={c:504};{const GG='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5',ia=t=>RED[GG]={t:JSON.stringify({candidates:[{content:{parts:[{text:t}]}}]})},foto=Array(20000).fill(1);
+RED['https://barx.es/f.jpg']={foto};RED['https://barx.es/nosotros']={t:'<p>Abrimos en 1890. Tel. 955 11 22 33</p>'};RED['https://barx.es']={t:'<a href="/nosotros">Nosotros</a><p>Bar Xiluca, calle Pez</p><img src="/logo.png"><img src="/f.jpg">'};
+ia('{"tel":"955112233","ano":"1890","dato":"<b>Uno</b>","fach":{"pared":"#ffffff","pl":9,"hueco":"\\"><script>","rot":{"t":"toldo","f":"#112233","l":"red"}}}');
+r=pide('datos',{s:{n:'Bar Xiluca',web:'https://barx.es'}}).r;assert.deepEqual([r.tel,r.ano,r.dato,r.fach.pl,r.fach.hueco,r.fach.rot.l,r.fach.o,r.fuen],['955112233','1890','Uno',2,undefined,undefined,'foto','su web']);
+ia('{"tel":"600000000","ano":"1700"}');r=pide('datos',{s:{n:'Bar Xiluca',web:'https://barx.es'}}).r;assert.deepEqual([r.tel,r.ano],[undefined,undefined]);// lo que no consta en la web no entra
+ia('{"webs":["https://barx.es"]}');assert.equal(pide('datos',{s:{n:'Bar Xiluca',dir:'Calle Pez, 3, Sevilla'}}).r.web,'https://barx.es');assert.equal(pide('datos',{s:{n:'Bar Xiluca',dir:'Calle Otra, 3, Sevilla'}}).r.web,undefined);
+delete P.GEMINI;delete RED[GG]}
 RED['https://www.pequerecetas.com']={t:JSON.stringify([{title:'Menú semanal con solomillo',url:'https://x.es/1'},{title:'Solomillo al whisky',url:'https://x.es/2'},{title:'Tarta',url:'https://x.es/3'}])};
 r=pide('buscar',{q:'solomillo al whisky'}).r;assert.deepEqual(r.map(x=>x.n),['Solomillo al whisky']);
 RED['https://maps.app.goo.gl/x']={l:'https://www.google.com/maps/place/Bar+Baratillo,+C.+Adriano,+20,+Sevilla/data=!4m2'};
@@ -45,8 +48,8 @@ assert.deepEqual(pide('enlace',{u:'https://maps.app.goo.gl/x'}).r,{n:'Bar Barati
 assert(!pide('enlace',{u:'https://malo.es/maps/place/x'}).ok);// Veces y fotos
 assert(pide('lote',{h:'veces',c:[{id:'v1',d:{id:'v1',rec:'r1',como:'Densa',cam:'- patata'}}]}).ok);assert.equal(pide('todo').r.veces[0].cam,'- patata');assert(!/Densa|patata/.test(JSON.stringify(S.doGet())));
 const G='https://generativelanguage.googleapis.com/v1beta/models/',dice=o=>({t:JSON.stringify({candidates:[{content:{parts:[{thought:true,text:'x'},{text:typeof o=='string'?o:JSON.stringify(o)}]}}]})});
-assert.equal(pide('foto',{b:['QUJD']}).error,'sin clave de Gemini');RED[G]={c:400,t:'{"error":{"message":"API key not valid"}}'};assert(/not valid/.test(pide('gemini',{g:'A'.repeat(39)}).error));assert(!P.GEMINI);assert(!pide('gemini',{g:'corta'}).ok);
-RED[G]=dice('bien');assert(pide('gemini',{g:'A'.repeat(39)}).ok&&P.GEMINI);
-delete RED[G];RED[G+'gemini-3.8']={c:429,t:'{}'};RED[G+'gemini-3.6']=dice('```json\n{"receta":true,"n":"Tortilla","rac":4,"ing":["3 patatas","2 huevos [?]"],"pas":["Freír\\ntodo"],"dudas":["2 o 7 huevos"]}\n```');
+assert.equal(pide('foto',{b:['QUJD']}).error,'sin clave de Gemini');const GM=G.slice(0,-1)+'?';RED[GM]={c:400,t:'{"error":{"message":"API key not valid"}}'};assert(/not valid/.test(pide('gemini',{g:'A'.repeat(39)}).error));assert(!P.GEMINI);assert(!pide('gemini',{g:'corta'}).ok);
+RED[GM]={c:503,t:'<html>'};assert(pide('gemini',{g:'B'.repeat(39)}).ok&&pide('gemini',{g:''}).ok);RED[GM]={t:'{}'};RED[G]=dice('bien');assert(pide('gemini',{g:'A'.repeat(39)}).ok&&P.GEMINI);
+delete RED[G];RED[G+'gemini-3.6']={c:429,t:'{}'};RED[G+'gemini-3.5']=dice('```json\n{"receta":true,"n":"Tortilla","rac":4,"ing":["3 patatas","2 huevos [?]"],"pas":["Freír\\ntodo"],"dudas":["2 o 7 huevos"]}\n```');
 r=pide('foto',{b:['QUJD','QUJD']}).r;assert.deepEqual([r.n,r.rac,r.ing,r.pas,r.dudas],['Tortilla','4',['3 patatas','2 huevos [?]'],['Freír todo'],['2 o 7 huevos']]);
-RED[G+'gemini-3.6']=dice({receta:false});assert(/No encuentro/.test(pide('foto',{b:['QUJD']}).error));assert(!pide('foto',{b:['<x>']}).ok);assert(!pide('foto',{b:Array(5).fill('QUJD')}).ok);assert(pide('gemini',{g:''}).ok&&!P.GEMINI);console.log('script correcto');
+RED[G+'gemini-3.5']=dice({receta:false});assert(/No encuentro/.test(pide('foto',{b:['QUJD']}).error));assert(!pide('foto',{b:['<x>']}).ok);assert(!pide('foto',{b:Array(5).fill('QUJD')}).ok);assert(pide('gemini',{g:''}).ok&&!P.GEMINI);console.log('script correcto');
