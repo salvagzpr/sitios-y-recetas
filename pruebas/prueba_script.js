@@ -2,7 +2,7 @@
 const fs=require('fs'),assert=require('assert');
 class Hoja{constructor(n){this.n=n;this.d=[];this.mr=1000}
  getLastRow(){for(let i=this.d.length;i--;)if((this.d[i]||[]).some(x=>x!==''&&x!==undefined))return i+1;return 0}getLastColumn(){return Math.max(0,...this.d.map(f=>(f||[]).length))}
- getMaxRows(){return this.mr}insertRowsAfter(a,n){this.mr+=n}deleteRow(i){this.d.splice(i-1,1)}setFrozenRows(){}
+ getMaxRows(){return this.mr}getMaxColumns(){return 26}insertColumnsAfter(){}insertRowsAfter(a,n){this.mr+=n}deleteRow(i){this.d.splice(i-1,1)}setFrozenRows(){}
  getRange(r,c,R=1,C=1){const s=this,o={getValues:()=>Array.from({length:R},(_,i)=>Array.from({length:C},(_,j)=>s.d[r-1+i]?.[c-1+j]??'')),getDisplayValues:()=>o.getValues().map(f=>f.map(String)),setValues:v=>{assert(v.length==R&&v.every(f=>f.length==C));v.forEach((f,i)=>f.forEach((x,j)=>(s.d[r-1+i]??=[])[c-1+j]=x));return o}};for(const k of['setNumberFormat','setFontWeight','setVerticalAlignment'])o[k]=()=>o;return o}}
 const L={h:[],getSheetByName:n=>L.h.find(h=>h.n==n)||null,insertSheet(n){const h=new Hoja(n);L.h.push(h);return h}},P={},RED={};
 global.SpreadsheetApp={getActive:()=>L,flush(){}};global.PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]||null,setProperty:(k,v)=>P[k]=v,deleteProperty:k=>delete P[k]})};
@@ -27,6 +27,17 @@ RED['https://d.es/r']={t:'<h3>Cómo hacer otra cosa</h3><h3>Ingredientes</h3><ul
 r=pide('leer',{u:'https://d.es/r'}).r;assert.deepEqual(r.pas,['Sellamos la carne:','Cortar','Dorar','Salsa:','Reducir']);
 RED['https://f.es/r']={t:'<h3>Ingredientes</h3><ul><li>250 g de jamón</li><li>1 cebolla</li></ul><p>Bechamel</p><ul><li>500 ml de leche</li></ul><ul><li>3 huevos</li></ul><h2>Cómo hacer croquetas</h2><h3>Masa</h3><ul><li>Calentar</li></ul><ul><li>Mezclar</li></ul>'};
 r=pide('leer',{u:'https://f.es/r'}).r;assert.deepEqual([r.ing.length,r.pas],[4,['Masa:','Calentar','Mezclar']]);
+// Datos de un sitio: OpenStreetMap, su web e IA; solo se admiten valores conocidos
+assert(pide('lote',{h:'sitios',c:[{id:'s1',d:{id:'s1',tel:'954000000',fach:'{"pared":"#ffffff"}'}}]}).ok);assert(pide('lote',{h:'sitios',c:[{id:'s1',d:{id:'s1',n:'Bar Uno'}}]}).ok);
+r=pide('todo').r.sitios[0];assert.deepEqual([r.tel,r.nota,r.n],['954000000','privada','Bar Uno']);
+{const h=L.h[0],c=h.d[0].length;h.d.forEach(f=>f.length=Math.min(f.length,13));S.preparar();S.preparar();assert.equal(h.d[0].length,c);assert.equal(new Set(h.d[0]).size,c)}
+RED['https://overpass-api.de']={t:JSON.stringify({elements:[{tags:{name:'Bar Otro',phone:'1'}},{tags:{name:'Bar Baratillo',phone:'+34 954 21 91 43',opening_hours:'Mo-Fr 12:00-16:00; Su off',website:'https://bar.es'}}]})};
+RED['https://bar.es']={t:'<p>Tapas desde 1965</p><a href="tel:600">x</a>'};
+r=pide('datos',{s:{n:'Bar Baratillo',lat:'37.1',lng:'-5.9'}}).r;assert.deepEqual([r.tel,r.hor,r.ano,r.web,r.fuen,r.ia],['+34954219143','lun-vie 12:00-16:00; dom cerrado','1965','https://bar.es','OpenStreetMap, su web',false]);
+P.GEMINI='x'.repeat(30);const ia=(t,g=[1])=>RED['https://generativelanguage']={t:JSON.stringify({candidates:[{groundingMetadata:{groundingChunks:g},content:{parts:[{text:t}]}}]})};RED['https://overpass-api.de']={c:504};
+ia('Aquí: {"tel":"javascript:1","ano":"1890","dato":"<b>Uno</b>","fach":{"pared":"#ffffff","pl":9,"hueco":"\\"><script>","rot":{"t":"toldo","f":"#112233","l":"red"}}}');
+r=pide('datos',{s:{n:'Bar X'}}).r;assert.deepEqual([r.tel,r.ano,r.dato,r.fach.pl,r.fach.hueco,r.fach.rot.l,r.fach.o],[undefined,'1890','Uno',2,undefined,undefined,'ia']);
+ia('{"ano":"1890"}',[]);assert.equal(pide('datos',{s:{n:'Bar X'}}).r.ano,undefined);delete P.GEMINI;delete RED['https://generativelanguage'];
 RED['https://www.pequerecetas.com']={t:JSON.stringify([{title:'Menú semanal con solomillo',url:'https://x.es/1'},{title:'Solomillo al whisky',url:'https://x.es/2'},{title:'Tarta',url:'https://x.es/3'}])};
 r=pide('buscar',{q:'solomillo al whisky'}).r;assert.deepEqual(r.map(x=>x.n),['Solomillo al whisky']);
 RED['https://maps.app.goo.gl/x']={l:'https://www.google.com/maps/place/Bar+Baratillo,+C.+Adriano,+20,+Sevilla/data=!4m2'};
