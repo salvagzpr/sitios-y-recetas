@@ -142,9 +142,17 @@ function claveGemini_(k) {
   const p = PropertiesService.getScriptProperties(); k = String(k || '').trim();
   if (!k) { p.deleteProperty('GEMINI'); return 'quitada'; }
   if (!/^[\w.-]{20,200}$/.test(k)) throw new Error('Eso no parece una clave de Gemini.');
-  const antes = p.getProperty('GEMINI'); p.setProperty('GEMINI', k);
-  try { ia_([{ text: 'Responde solo: bien' }]); } catch (e) { if (/^límite/.test(e.message)) return 'guardada'; if (antes) p.setProperty('GEMINI', antes); else p.deleteProperty('GEMINI'); throw e; }
-  return 'guardada';
+  // Pide la lista de modelos: responde al momento y no gasta límite. Solo se rechaza si Google dice que la clave no vale.
+  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k }, muteHttpExceptions: true }), c = r.getResponseCode();
+  if ([400, 401, 403].indexOf(c) >= 0) { let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { } throw new Error('Google no acepta esa clave: ' + (String((j.error || {}).message || '').slice(0, 160) || c)); }
+  p.setProperty('GEMINI', k); return 'guardada';
+}
+/** Diagnóstico: qué contesta un modelo y cuánto tarda. q: { m, busca, nivel, texto }. */
+function mide_(q) {
+  const k = PropertiesService.getScriptProperties().getProperty('GEMINI'); if (!k) throw new Error('sin clave de Gemini'); if (!/^[\w.-]{3,60}$/.test(q.m)) throw new Error('modelo no válido');
+  const g = q.nivel ? { thinkingConfig: { thinkingLevel: String(q.nivel) } } : {}, z = { contents: [{ parts: [{ text: String(q.texto || 'Responde solo: bien').slice(0, 2000) }] }], generationConfig: g }; if (q.busca) z.tools = [{ google_search: {} }];
+  const t0 = Date.now(), r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + q.m + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': k }, payload: JSON.stringify(z), muteHttpExceptions: true });
+  return { c: r.getResponseCode(), ms: Date.now() - t0, t: r.getContentText().replace(/"thoughtSignature":\s*"[^"]*"/g, '').slice(0, 1500) };
 }
 /** Si un modelo ha llegado a su límite gratuito o se ha retirado, prueba el siguiente. */
 const MODELOS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
@@ -244,6 +252,7 @@ function doPost(e) {
     if (q.op === 'leer') return dice_({ ok: true, r: leer_(q.u) });
     if (q.op === 'datos') return dice_({ ok: true, r: datos_(q.s || {}) });
     if (q.op === 'foto') return dice_({ ok: true, r: foto_(q.b) });
+    if (q.op === 'mide') return dice_({ ok: true, r: mide_(q.q || {}) });
     if (q.op === 'gemini') return dice_({ ok: true, r: claveGemini_(q.g) });
     if (q.op === 'enlace') return dice_({ ok: true, r: enlace_(q.u) });
   } catch (x) { return dice_({ ok: false, error: String(x.message || x) }); }
