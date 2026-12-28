@@ -27,6 +27,7 @@ def red(r):
         if op=='datos':return j({'ok':True,'r':{'tel':'954111222','ano':'1965','fuen':'OpenStreetMap','ia':False,'fach':{'o':'ia','pared':'#ffffff','pl':1,'rot':{'t':'toldo','f':'#112233','l':'#ffffff'},'hueco':'"><img onerror=1>'}}})
         if op=='enlace':return j({'ok':True,'r':{'n':'Bar Nuevo','dir':'C. Feria, 1, 41003 Sevilla','maps':q['u']}})
     if 'photon' in u:return j({'features':[] if 'Nuevo' in U.unquote(u) else [{'geometry':{'coordinates':[-5.99,37.39]},'properties':{'name':'Sushi Uno','osm_key':'amenity','osm_value':'restaurant','street':'Calle Sol','housenumber':'3','city':'Sevilla'}}]}) if E['osm'] else r.abort()
+    if 'overpass' in u:return j({'elements':[{'tags':{'name':'Otro','phone':'600000000'}},{'tags':{'name':'Bar Nuevo','phone':'+34 955 00 00 00; 1','opening_hours':'Mo-Fr 12:00-16:00'}}]})
     if 'nominatim' in u:return j([{'lat':'37.40','lon':'-5.991','category':'highway','type':'x'}])
     r.abort()
 with sync_playwright() as p:
@@ -52,7 +53,7 @@ with sync_playwright() as p:
     g.locator('#anade').click();ck('Escribirlo a mano');g.fill('#n','Sin sitio');ck('Guardar');g.wait_for_selector('#coloca:not([hidden])');g.wait_for_timeout(600);s('3-colocar');g.mouse.click(150,300);g.wait_for_timeout(500);assert g.locator('#coloca').is_hidden()
     g.goto(O+'?ctitulo=Bar%20Nuevo&ctexto='+U.quote('Bar Nuevo https://maps.app.goo.gl/abc'));g.wait_for_selector('#dlg #n');assert g.input_value('#n')=='Bar Nuevo' and 'aproximada' in g.input_value('#o');ck('Guardar');g.wait_for_timeout(1500)
     x=[v for v in H['sitios'].values() if v['n']=='Bar Nuevo'][0];assert x['lat']=='37.400000' and x['maps'].endswith('abc');assert any(v['n']=='Sin sitio' and v['lat'] for v in H['sitios'].values());assert any(v.get('op')=='Muy bueno' and v['pts']=='4' for v in H['sitios'].values())
-    assert x['tel']=='954111222' and x['ano']=='1965';ficha('Bar Nuevo');assert g.locator('.llama').get_attribute('href')=='tel:954111222' and g.get_by_text('954 111 222').is_visible() and g.get_by_text('Fachada aproximada').is_visible() and g.locator('img[onerror]').count()==0
+    assert x['tel']=='+34955000000' and x['ano']=='1965' and x['hor']=='lun-vie 12:00-16:00' and x['fuen']=='OpenStreetMap';ficha('Bar Nuevo');assert g.locator('.llama').get_attribute('href')=='tel:+34955000000' and g.get_by_text('955 000 000').is_visible() and g.get_by_text('Fachada aproximada').is_visible() and g.locator('img[onerror]').count()==0
     ck('Editar');g.locator('details summary').click();g.fill('#hor','lun a vie: 12-16');s('3b-datos');ck('Guardar');lib_();ficha('Bar Nuevo');assert g.get_by_text('lun a vie: 12-16').is_visible();ck('Cerrar');lib_()
     g.locator('#sorteo').click();assert g.get_by_role('button',name='Entrar').is_visible()
     # Recetas
