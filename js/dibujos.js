@@ -1,6 +1,6 @@
 // Dibujos propios en SVG: iconos, fachadas y platos. Cada ficha sale siempre igual, porque el azar parte de su identificador.
 const azar=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
-const ICO={
+const ICO={tel:'<path d="M6 3h4l2 5-3 2c1 3 2 4 5 5l2-3 5 2v4c0 2-2 3-4 3C10 21 3 14 3 7c0-2 1-4 3-4z"/>',
 sushi:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
 burger:'<path d="M4 10a8 5.5 0 0 1 16 0zM3 13.5c2 2 4-1 6 0s4 1 6 0 4-1 6 0M4 17h16c0 2-1 3-3 3H7c-2 0-3-1-3-3z"/>',
 pizza:'<path d="M12 21.500 3.500 6.500c5-3.500 12-3.500 17 0zM5 9.300c4.500-2.500 9.500-2.500 14 0"/><circle cx="11" cy="13" r="1.300" fill="currentColor"/>',
