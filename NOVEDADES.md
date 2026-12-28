@@ -1,5 +1,10 @@
 # Novedades
 
+## 28/12/2026 · Clave de Gemini
+- Al guardar la clave ya no aparece «tarda demasiado»: se comprueba en un par de segundos.
+- Las fotos de recetas se leen en unos 15 segundos.
+- Al añadir un sitio, la aplicación localiza su web y saca de ella el teléfono, el horario, el año, una curiosidad y la fachada, si constan.
+
 ## 28/12/2026 · Comida
 - La aplicación y el widget pasan a llamarse Comida.
 - Cada sitio puede mostrar su fachada real, dibujada: colores, rótulo, toldo, plantas, balcones y terraza.
