@@ -1,4 +1,6 @@
-# Sitios y recetas
+# Comida
+
+Se llamaba «Sitios y recetas» hasta el 28/12/2026. El repositorio, la dirección de la página y la hoja conservan el nombre antiguo para no romper enlaces.
 
 > Normas comunes de los proyectos personales: leer antes el CLAUDE.md de salvagzpr/ops (privado). Si hay conflicto, prevalecen las de este archivo.
 
@@ -34,6 +36,7 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 - `docs/funcionamiento.md`: archivos, datos, script, búsquedas, seguridad y widget.
 - `docs/diseno.md`: idea visual, reglas y revisión de los tres rasgos que hay que evitar.
 - `docs/fachadas.md`: modelos de fachada, referencias y descartes.
+- `docs/datos-de-sitios.md`: teléfono, horario, año y fachada real: de dónde salen y qué se descartó.
 - `docs/widget.md`: widget de Android.
 - `docs/pruebas.md`: cómo probar.
 - `docs/revision-2026-12-27.md`: fallos encontrados y mejoras.

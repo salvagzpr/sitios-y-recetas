@@ -1,5 +1,11 @@
 # Novedades
 
+## 28/12/2026 · Comida
+- La aplicación y el widget pasan a llamarse Comida.
+- Cada sitio puede mostrar su fachada real, dibujada: colores, rótulo, toldo, plantas, balcones y terraza.
+- La ficha muestra el teléfono para reservar con un toque, el horario, la web, el año de apertura y una curiosidad, cuando constan.
+- Al añadir un sitio, esos datos se buscan solos. En los que ya estaban, con el botón «Buscar datos y fachada».
+
 ## 28/12/2026 · Bares de aquí
 - La calle es ahora la de un pueblo sevillano: casas encaladas, azoteas, rejas, balcones con gitanillas y zócalos de azulejo, piedra o ladrillo.
 - El nombre de cada bar va en un retablo de azulejos, rotulado en el toldo o en una chapa pintada.

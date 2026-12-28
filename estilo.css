@@ -113,3 +113,7 @@ dialog.cocina{width:100vw;height:100dvh;max-height:none;margin:0;background:radi
 @media(max-height:640px){:root{--he:326px}.bar svg{max-height:290px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 @media print{body>*:not(dialog){display:none!important}dialog{position:static;max-height:none;overflow:visible;background:#fff}.noimp,.cerrar{display:none!important}}
+
+.tarjeta{position:relative;display:grid;gap:10px;padding:18px 18px 16px;background:linear-gradient(#fffdf6,#f7eedb);box-shadow:3px 5px 0 #0002;border-top:5px solid var(--a,#23509c);transform:rotate(-.4deg)}.tarjeta p{margin:0}.tarjeta p>small:first-child{display:block}.tarjeta .sub{font-size:15px}
+.llama{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#1f5140;color:#fff6df;text-decoration:none;box-shadow:0 4px 0 #11342a}.llama b{display:block;font:400 25px/1.1 'Young Serif',serif;letter-spacing:.5px}.cu .llama small{color:#d8e8d6}.llama .ico{width:30px;height:30px}
+.desde b{font:400 30px/1 'Yeseva One',serif;color:#1c4390}[data-form] details{border-top:2px dashed #a98f63;padding-top:10px}[data-form] details[open]{display:grid;gap:12px}[data-form] summary{font-weight:700;padding:10px 0;cursor:pointer}

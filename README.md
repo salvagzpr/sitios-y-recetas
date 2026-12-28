@@ -1,4 +1,4 @@
-# Sitios y recetas
+# Comida
 
 Aplicación personal para guardar sitios a los que ir a comer, con mapa y opinión, y recetas que se buscan, se modifican y se comparten.
 
