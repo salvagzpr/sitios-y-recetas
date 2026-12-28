@@ -3,9 +3,6 @@ Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancroug
 Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva".
 Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
 Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
-Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
-Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),
-Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
