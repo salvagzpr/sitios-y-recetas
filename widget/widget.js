@@ -11,7 +11,8 @@ const GROUND = "#2B1C2A";
 const SKY = [["#5E7FB4", "#E9A58B", "#FBDCA6"], ["#2F86C4", "#74B9DC", "#D3ECEC"], ["#33305F", "#B2486A", "#F6A25A"], ["#0B1230", "#1D2350", "#40336A"]];
 const TIPO = { sushi: ["#B62B2B", "#F6E9D2", "#E7D9BE"], burger: ["#CF4526", "#FFDF8A", "#E9B49A"], pizza: ["#2C7547", "#F8F0DD", "#EFD7A0"], queso: ["#D18F16", "#FFF1CC", "#C9694A"], jarra: ["#1B657F", "#F8EACB", "#EFC25A"], oliva: ["#23509C", "#F5F7F8", "#F3EBDC"], pez: ["#17717E", "#ECF6F0", "#EDB694"], hoja: ["#437A2E", "#F3F3DA", "#EAD6A8"], dulce: ["#C9607C", "#FFF1E6", "#A9CBC2"], taco: ["#BF3269", "#FFE08C", "#F0B75A"], carne: ["#7B1E2A", "#F3DDBB", "#E4BE8C"], tapa: ["#96202F", "#F7E9CD", "#F0C057"], otro: ["#33597A", "#F5E9D2", "#EBCF9A"] };
 const LONAS = ["#7D2433", "#1F5140", "#23405F"], MOLDURA = [["#D9982A", "#A86F14"], ["#A8492D", "#7B2F18"], ["#D3AE74", "#A98350"]], CAL = ["#FBF7EC", "#F7ECD4", "#FBF7EC"], MADERA = ["#6A371C", "#1F4F3B", "#7D4A26"];
-const kn = d => (d.sitio ?? "").length, esToldo = d => kn(d) % 2 === 0, lona = d => LONAS[kn(d) % 3], mol = d => MOLDURA[(kn(d) >> 1) % 3], cal = d => CAL[kn(d) % 3], madera = d => MADERA[(kn(d) >> 1) % 3];
+const kn = d => (d.sitio ?? "").length, esToldo = d => d.f ? d.f.t === "toldo" : kn(d) % 2 === 0, lona = d => d.f ? d.f.fondo : LONAS[kn(d) % 3], mol = d => d.f ? [d.f.mol, hex(d.f.mol, -0.25)] : MOLDURA[(kn(d) >> 1) % 3], cal = d => d.f ? d.f.pared : CAL[kn(d) % 3], madera = d => d.f ? d.f.puerta : MADERA[(kn(d) >> 1) % 3];
+const claro = s => { const [a, b, c] = rgb(s); return a * 0.3 + b * 0.59 + c * 0.11 > 0.55; };
 const hex = (s, k = 0) => { const n = parseInt(s.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return "#" + [n >> 16, n >> 8 & 255, n & 255].map(v => f(v).toString(16).padStart(2, "0")).join(""); };
 const rgb = s => { const n = parseInt(s.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const lin = (c, x0, y0, x1, y1, ...s) => { const g = c.createLinearGradient(x0, y0, x1, y1); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
@@ -45,19 +46,22 @@ function balcony(c, cx, y, h, d) {
 function sign(c, x, y, w, h, d) { // retablo de azulejos, o el nombre rotulado en la lona del toldo
   const t = d.sitio ?? "—", font = z => `700 ${z}px noto-serif`, put = (f, X, Y, col) => { c.font = font(f.z); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = col; f.l.forEach((l, i) => c.fillText(l, X, Y + (i - (f.l.length - 1) / 2) * f.z * 1.1 + f.z * 0.03)); };
   if (esToldo(d)) { const q = lona(d), W = w + 10, X = x - 5, H = h + 3; box(c, X + 5, y + H, W - 10, 4, "rgba(20,5,10,.4)"); c.fillStyle = lin(c, 0, y, 0, y + 11, hex(q, 0.32), hex(q, 0.16)); c.beginPath(); c.moveTo(X + 7, y); c.lineTo(X + W - 7, y); c.lineTo(X + W, y + 11); c.lineTo(X, y + 11); c.fill(); box(c, X, y + 11, W, H - 11, lin(c, 0, y + 11, 0, y + H, hex(q, 0.07), hex(q, -0.14)));
-    for (const k of [0.25, 0.5, 0.75]) box(c, X + W * k, y + 11, 1.4, H - 11, "rgba(0,0,0,.12)"); const f = fit(c, t, w - 18, h - 14, 40, 14, 4, font); put(f, x + w / 2 + 1, y + 18 + (H - 11) / 2 + 1.6, "rgba(20,4,8,.6)"); put(f, x + w / 2, y + 18 + (H - 11) / 2, "#F8EBCB"); return; }
+    for (const k of [0.25, 0.5, 0.75]) box(c, X + W * k, y + 11, 1.4, H - 11, "rgba(0,0,0,.12)"); const f = fit(c, t, w - 18, h - 14, 40, 14, 4, font); put(f, x + w / 2 + 1, y + 18 + (H - 11) / 2 + 1.6, claro(q) ? "rgba(255,255,255,.5)" : "rgba(20,4,8,.6)"); put(f, x + w / 2, y + 18 + (H - 11) / 2, d.f ? d.f.letra : "#F8EBCB"); return; }
+  if (d.f && d.f.t !== "azulejo") { const q = d.f.fondo; c.layer({ shadowColor: "rgba(20,5,20,.55)", shadowBlur: 5, shadowOffsetX: 1, shadowOffsetY: 3 }, () => box(c, x, y, w, h, hex(q, -0.3))); box(c, x + 2, y + 2, w - 4, h - 4, lin(c, x, y, x, y + h, hex(q, 0.1), q, hex(q, -0.12))); c.strokeStyle = d.f.letra; c.globalAlpha = 0.35; c.lineWidth = 1; c.strokeRect(x + 6.5, y + 6.5, w - 13, h - 13); c.globalAlpha = 1; // cartel pintado
+    const f = fit(c, t, w - 30, h - 16, 40, 14, 4, font); put(f, x + w / 2 + 1, y + h / 2 + 1.6, claro(q) ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.5)"); put(f, x + w / 2, y + h / 2, d.f.letra); return; }
   c.layer({ shadowColor: "rgba(30,10,20,.5)", shadowBlur: 5, shadowOffsetX: 1, shadowOffsetY: 3 }, () => box(c, x, y, w, h, "#7A4A24")); const X = x + 2.5, Y = y + 2.5, W = w - 5, H = h - 5; box(c, X, Y, W, H, "#23509C");
   c.strokeStyle = "#F2C23F"; c.lineWidth = 3; c.setLineDash([4, 4]); c.strokeRect(X + 3.6, Y + 3.6, W - 7.2, H - 7.2); c.setLineDash([]); const a = X + 7, b = Y + 7, A = W - 14, B = H - 14; box(c, a, b, A, B, lin(c, a, b, a + A, b + B, "#FFFDF4", "#EFE8D4"));
   c.seed(3); for (let i = 0; i * 19 < A; i++) for (let k = 0; k * 19 < B; k++) box(c, a + i * 19, b + k * 19, Math.min(18.3, A - i * 19), Math.min(18.3, B - k * 19), ["rgba(255,255,255,.35)", "rgba(210,200,175,.22)", "rgba(190,205,225,.2)"][c.random() * 3 | 0]);
   c.strokeStyle = "rgba(35,80,156,.8)"; c.lineWidth = 0.9; c.strokeRect(a + 2.5, b + 2.5, A - 5, B - 5); const f = fit(c, t, A - 26, B - 8, 38, 14, 4, font); put(f, x + w / 2, y + h / 2, "#173F8C"); c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.moveTo(a, b + B); c.lineTo(a + B * 0.8, b); c.lineTo(a + B * 0.8 + 13, b); c.lineTo(a + 13, b + B); c.fill();
 }
 function awning(c, x, y, w, h, vh, d) { // lona lisa: sigue al rótulo, o toldo claro bajo el retablo
-  const to = esToldo(d), q = to ? lona(d) : "#DAC8A4", Y = y + h, n = Math.max(7, Math.round(w / 15)), s = w / n; c.fillStyle = "rgba(35,12,20,.32)"; c.fillRect(x + 8, Y + vh - 4, w - 14, 11);
+  const to = esToldo(d), q = to ? lona(d) : d.f && d.f.toldo ? d.f.toldo : "#DAC8A4", Y = y + h, n = Math.max(7, Math.round(w / 15)), s = w / n; c.fillStyle = "rgba(35,12,20,.32)"; c.fillRect(x + 8, Y + vh - 4, w - 14, 11);
   if (to) box(c, x, y, w, h + 1, lin(c, 0, y, 0, Y, hex(q, -0.12), hex(q, -0.02))); else { c.fillStyle = lin(c, 0, y, 0, Y, hex(q, -0.1), hex(q, 0.2)); c.beginPath(); c.moveTo(x + 8, y); c.lineTo(x + w - 8, y); c.lineTo(x + w, Y); c.lineTo(x, Y); c.fill(); for (const k of [0.33, 0.67]) { c.strokeStyle = "rgba(70,45,20,.16)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 8 + (w - 16) * k, y); c.lineTo(x + w * k, Y); c.stroke(); } }
-  c.fillStyle = lin(c, 0, Y, 0, Y + vh, hex(q, to ? 0.05 : 0.28), hex(q, to ? -0.06 : 0.12)); c.beginPath(); c.moveTo(x, Y); c.lineTo(x + w, Y); c.lineTo(x + w, Y + vh - 4); for (let i = n; i > 0; i--) c.quadraticCurveTo(x + s * (i - 0.5), Y + vh + 4, x + s * (i - 1), Y + vh - 4); c.closePath(); c.fill(); box(c, x, Y - 0.6, w, 1.3, "rgba(30,10,10,.3)");
-  const t = d.clase ?? "—", font = z => `600 ${z}px sans-serif-condensed`; let l = t; c.font = font(14.5); if (c.measureText(l).width > w - 20) c.font = font(13); if (c.measureText(l).width > w - 16) l = t.split(" · ")[0]; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = to ? "#FBF0D4" : "#4A1D18"; c.fillText(l, x + w / 2, Y + vh / 2 - 1.5, w - 14);
+  c.fillStyle = lin(c, 0, Y, 0, Y + vh, hex(q, to || d.f && d.f.toldo ? 0.05 : 0.28), hex(q, to || d.f && d.f.toldo ? -0.06 : 0.12)); c.beginPath(); c.moveTo(x, Y); c.lineTo(x + w, Y); c.lineTo(x + w, Y + vh - 4); for (let i = n; i > 0; i--) c.quadraticCurveTo(x + s * (i - 0.5), Y + vh + 4, x + s * (i - 1), Y + vh - 4); c.closePath(); c.fill(); box(c, x, Y - 0.6, w, 1.3, "rgba(30,10,10,.3)");
+  const t = d.clase ?? "—", font = z => `600 ${z}px sans-serif-condensed`; let l = t; c.font = font(14.5); if (c.measureText(l).width > w - 20) c.font = font(13); if (c.measureText(l).width > w - 16) l = t.split(" · ")[0]; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = claro(hex(q, to ? 0 : 0.2)) ? "#3A1612" : "#FBF0D4"; c.fillText(l, x + w / 2, Y + vh / 2 - 1.5, w - 14);
 }
-function plinth(c, x, y, w, h) {
+function plinth(c, x, y, w, h, d) {
+  if (d.f && !d.f.azul) { const p = hex(cal(d), -0.22, d); box(c, x, y, w, h, lin(c, 0, y, 0, y + h, p, hex(p, -0.2))); box(c, x, y - 2, w, 3, mol(d)[0]); return; }
   c.seed(7); const z = 9; box(c, x, y, w, h, "#E9E1CC"); const P = [[], []].map(() => new Path2D()); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   for (let r = 0; r * z < h; r++) for (let i = 0; i * z < w; i++) { const X = x + i * z, Y = y + r * z; box(c, X + 0.4, Y + 0.4, z - 0.8, z - 0.8, ["#F5EEDC", "#EFE5CC", "#F9F4E6"][c.random() * 3 | 0]); const p = P[(i + r) % 2]; p.moveTo(X + z / 2, Y + 1); p.lineTo(X + z - 1, Y + z / 2); p.lineTo(X + z / 2, Y + z - 1); p.lineTo(X + 1, Y + z / 2); p.closePath(); }
   c.fillStyle = "#23509C"; c.fill(P[0]); c.fillStyle = "#D8942A"; c.fill(P[1]); c.restore(); box(c, x, y - 4, w, 4, "#2F6B57"); box(c, x, y - 4, w, 1, "rgba(255,255,255,.4)");
@@ -105,8 +109,8 @@ function roof(c, x, y, w, d) { // azotea con pretil, pilares y baranda
 function house(c, x, y, w, h, d, o) {
   const X = x + 12, W = w - 24, dz = o.zone, vh = 22, ah = o.awn ?? 22, sy = y + h - dz - vh - ah, sh = o.sign, st = sy - sh - 3, top = o.top ?? Math.max(y + 32, 0), up = st - top;
   wall(c, x, top, w, y + h - top + 2, d); if (o.top == null) { roof(c, x, top, w, d); }
-  if (up > 52) { const n = w > 260 ? 3 : w > 150 ? 2 : 1, H = Math.min(66, up - 22); for (let i = 0; i < n; i++) balcony(c, x + w * (i + 0.5) / n, st - H - 9, H, d); }
-  if (dz > 24) { plinth(c, x, y + h - 26, w, 28); if (o.door) { const dw = 58; pane(c, X + 5, sy + ah + vh - 6, W - dw - 26, dz - 30, d); door(c, X + W - dw - 5, sy + ah + vh - 6, dw, dz + 8, d); if (dz > 60) lamp(c, X + W - dw - 22, sy + ah + vh + 16, d); } }
+  if (up > 52 && !(d.f && !d.f.pl)) { const n = w > 260 ? 3 : w > 150 ? 2 : 1, H = Math.min(66, up - 22); for (let i = 0; i < n; i++) balcony(c, x + w * (i + 0.5) / n, st - H - 9, H, d); }
+  if (dz > 24) { plinth(c, x, y + h - 26, w, 28, d); if (o.door) { const dw = 58; pane(c, X + 5, sy + ah + vh - 6, W - dw - 26, dz - 30, d); door(c, X + W - dw - 5, sy + ah + vh - 6, dw, dz + 8, d); if (dz > 60) lamp(c, X + W - dw - 22, sy + ah + vh + 16, d); } }
   sign(c, X, st, W, sh, d); awning(c, X - 5, sy, W + 10, ah, vh, d);
   if (lit(d)) { const g = c.createRadialGradient(x + w / 2, st + sh / 2, 10, x + w / 2, st + sh / 2, w * 0.65); g.addColorStop(0, "rgba(255,150,80,.2)"); g.addColorStop(1, "rgba(255,120,80,0)"); c.save(); c.globalCompositeOperation = "screen"; c.fillStyle = g; c.fillRect(x, top, w, y + h - top); c.restore(); }
   if (o.flags) garland(c, x - 2, o.flags, w + 4, d);
@@ -155,20 +159,20 @@ function wide(c, w, h, d) {
   const R = (h - 66) * 0.5, X = L + (w - L) / 2; plate(c, X + 8, R - 6, R + 8, d); label(c, L + 10, h - 62 - 56, w - L - 24, 54, d); turn(c, L + 10, h - 61, w - L - 25, 47, d);
 }
 function front2(c, L, h, d, sg) { // the shop front without its roof, for the narrow frames
-  const zone = 50, ah = 20, vh = 22, sy = h - zone - vh - ah; plinth(c, -40, h - 24, L + 40, 70); door(c, L - 74, sy + ah + vh - 6, 54, zone + 40, d); sign(c, 12, sy - sg - 2, L - 26, sg, d); awning(c, 7, sy, L - 16, ah, vh, d); enamel(c, 22, h - zone - 4, 82, 42, d); garland(c, -4, 2, L, d);
+  const zone = 50, ah = 20, vh = 22, sy = h - zone - vh - ah; plinth(c, -40, h - 24, L + 40, 70, d); door(c, L - 74, sy + ah + vh - 6, 54, zone + 40, d); sign(c, 12, sy - sg - 2, L - 26, sg, d); awning(c, 7, sy, L - 16, ah, vh, d); enamel(c, 22, h - zone - 4, 82, 42, d); garland(c, -4, 2, L, d);
 }
 function small(c, w, h, d) {
   if (d.turno === "mesa") { cloth(c, -40, -40, w + 80, h + 80, d); plate(c, w / 2, h * 0.27, h * 0.33, d); label(c, 14, h - 124, w - 28, 62, d); turn(c, 14, h - 58, w - 28, 48, d); return; }
-  const sg = h - 58 - 44 - 22; sky(c, w, 60, d); wall(c, -40, 20, w + 80, h + 60, d); box(c, -40, 16, w + 80, 5, mol(d)[0]); plinth(c, -40, h - 40, w + 80, 80); sign(c, 12, 20, w - 24, sg, d); awning(c, 7, 22 + sg, w - 14, 20, 22, d); garland(c, -4, 0, w + 8, d); turn(c, 14, h - 58, w - 28, 48, d);
+  const sg = h - 58 - 44 - 22; sky(c, w, 60, d); wall(c, -40, 20, w + 80, h + 60, d); box(c, -40, 16, w + 80, 5, mol(d)[0]); plinth(c, -40, h - 40, w + 80, 80, d); sign(c, 12, 20, w - 24, sg, d); awning(c, 7, 22 + sg, w - 14, 20, 22, d); garland(c, -4, 0, w + 8, d); turn(c, 14, h - 58, w - 28, 48, d);
 }
 function tall(c, w, h, d) {
   const T = h - 176, sg = Math.min(84, T - 58); sky(c, w, T, d); wall(c, -40, 24, w + 80, T, d); box(c, -40, 20, w + 80, 5, mol(d)[0]);
-  const zone = Math.max(6, Math.min(56, T - 150)), sy = T - zone - 42; if (sy - sg > 88) { balcony(c, 46, 36, sy - sg - 48, d); balcony(c, w - 46, 36, sy - sg - 48, d); } if (zone > 40) { plinth(c, -40, T - 18, w + 80, 20); enamel(c, 14, T - zone + 6, 82, 42, d); door(c, w - 66, T - zone - 4, 46, zone + 4, d); } sign(c, 12, sy - sg - 2, w - 24, sg, d); awning(c, 7, sy, w - 14, 20, 22, d); garland(c, -4, 2, w + 8, d);
+  const zone = Math.max(6, Math.min(56, T - 150)), sy = T - zone - 42; if (sy - sg > 88) { balcony(c, 46, 36, sy - sg - 48, d); balcony(c, w - 46, 36, sy - sg - 48, d); } if (zone > 40) { plinth(c, -40, T - 18, w + 80, 20, d); enamel(c, 14, T - zone + 6, 82, 42, d); door(c, w - 66, T - zone - 4, 46, zone + 4, d); } sign(c, 12, sy - sg - 2, w - 24, sg, d); awning(c, 7, sy, w - 14, 20, 22, d); garland(c, -4, 2, w + 8, d);
   cloth(c, -40, T, w + 80, 220, d); edge(c, -40, T, w + 80); plate(c, w / 2, T + 50, 56, d); label(c, 14, T + 62, w - 28, 54, d); turn(c, 14, h - 58, w - 28, 48, d);
 }
 function flat(c, w, h, d) {
   const L = w - 124; if (d.turno === "mesa") { cloth(c, -40, -40, w + 80, h + 80, d); plate(c, 18, h / 2, h * 0.52, d); label(c, 42, 14, L - 38, h - 28, d); }
-  else { wall(c, -40, -40, w + 80, h + 80, d); plinth(c, -40, h - 18, w + 80, 58); sign(c, 12, 8, L - 6, h - 58, d); awning(c, 7, h - 48, L + 4, 14, 22, d); }
+  else { wall(c, -40, -40, w + 80, h + 80, d); plinth(c, -40, h - 18, w + 80, 58, d); sign(c, 12, 8, L - 6, h - 58, d); awning(c, 7, h - 48, L + 4, 14, 22, d); }
   turn(c, w - 112, (h - 48) / 2, 100, 48, d);
 }
 function places(frame, w, h, d) {
@@ -221,9 +225,9 @@ const dayOf = (when, zone) => {
 };
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
-// Sitios y recetas: propone un sitio por visitar y una receta. Solo lee; los cambios se hacen en la aplicación.
+// Comida: propone un sitio por visitar y una receta. Solo lee; los cambios se hacen en la aplicación.
 const FEED = "https://script.google.com/macros/s/DIRECCION_DEL_SCRIPT/exec", APP = "https://salvagzpr.github.io/sitios-y-recetas/";
-const clean = l => (Array.isArray(l) ? l : []).filter(x => x && x.id && x.n).slice(0, 45).map(x => ({ id: String(x.id), n: String(x.n), cat: String(x.cat ?? ""), dir: String(x.dir ?? "") }));
+const clean = l => (Array.isArray(l) ? l : []).filter(x => x && x.id && x.n).slice(0, 45).map(x => ({ id: String(x.id), n: String(x.n), cat: String(x.cat ?? ""), dir: String(x.dir ?? ""), ...(x.f ? { f: String(x.f).slice(0, 500) } : {}) }));
 const llano = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const corta = (t, n) => { if (t.length <= n) return t; const c = t.slice(0, n - 1), i = c.lastIndexOf(" "); return (i > n / 2 ? c.slice(0, i) : c) + "…"; };
 // El mismo reparto por palabras de la categoría que usa la aplicación (TIPOS en js/dibujos.js).
@@ -239,9 +243,13 @@ const turno = (ctx, s = ctx.state) => {
   const mesa = una && R.length > 0 && (k % 2 === 1 || !P.length), at = una ? Math.floor(k / 2) : k;
   return { P, R, mesa, place: P[at % (P.length || 1)], dish: R[at % (R.length || 1)] };
 };
+// Rasgos de la fachada real, si se conocen. Solo se admiten colores y valores conocidos.
+const real = x => { let f; try { f = JSON.parse(x?.f); } catch { return null; } const c = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d, R = f?.rot ?? {}; if (!f || !c(R.f)) return null;
+  return { t: ["toldo", "cartel", "pared", "azulejo"].includes(R.t) ? R.t : "cartel", fondo: R.f, letra: c(R.l, "#FFF6E0"), pared: f.lad === "rojo" ? "#B8693F" : f.lad === "claro" ? "#D9B384" : c(f.pared, "#F6EFDF"), mol: c(f.mol, "#C9C2B4"), puerta: c(f.puerta, "#5A3320"), toldo: c(f.toldo, ""), azul: f.zoc === "azulejo", pl: Number(f.pl) || 0, x: typeof R.x === "string" ? R.x.slice(0, 24) : "" }; };
 const view = ctx => {
   const { P, mesa, place, dish } = turno(ctx), listo = !!ctx.state.places, town = place?.dir ? place.dir.split(",").pop().replace(/\b\d{5}\b/, "").trim() : "";
-  return { sitio: place ? corta(place.n, 37) : listo ? "Todo visitado" : null, clase: place ? corta([place.cat || "Por visitar", town].filter(Boolean).join(" · "), 41) : listo ? "Añada otro sitio" : null, tipo: place ? deSitio(place) : "otro", quedan: listo ? P.length : null, quedanDe: "por visitar", hora: fase(ctx.now), plato: dish ? corta(dish.n, 44) : listo ? "Sin recetas" : null, platoTipo: dish ? dePlato(dish) : "vacio", turno: mesa ? "mesa" : "calle", otra: "Otra idea" };
+  const f = real(place);
+  return { f, sitio: place ? f?.x || corta(place.n, 37) : listo ? "Todo visitado" : null, clase: place ? corta([place.cat || "Por visitar", town].filter(Boolean).join(" · "), 41) : listo ? "Añada otro sitio" : null, tipo: place ? deSitio(place) : "otro", quedan: listo ? P.length : null, quedanDe: "por visitar", hora: fase(ctx.now), plato: dish ? corta(dish.n, 44) : listo ? "Sin recetas" : null, platoTipo: dish ? dePlato(dish) : "vacio", turno: mesa ? "mesa" : "calle", otra: "Otra idea" };
 };
 const ficha = x => APP + (x ? "?id=" + encodeURIComponent(x.id) : "");
 
