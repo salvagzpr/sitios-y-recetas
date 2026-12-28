@@ -2,8 +2,8 @@
 
 «Sitios y recetas», de Android, en la aplicación Claude. Propone un sitio por visitar y una receta; «Otra idea» cambia la propuesta y cada día cambia sola.
 
-- **Dibujo:** la fachada del sitio, con el rótulo, el tipo y la ciudad en el toldo y una placa con los que quedan. Delante, la mesa con el plato de la receta. Hay un banderín por cada sitio pendiente, hasta donde caben.
-- **Luz:** amanecer, día, atardecer o noche, según la salida y la puesta del sol calculadas para Sevilla. De noche el rótulo es de neón. Android puede retrasar el cambio.
+- **Dibujo:** un bar encalado con azotea, reja y zócalo de azulejos. El nombre va en un retablo o en un toldo rotulado, según el número de letras; el tipo y la ciudad, en el faldón. Una placa dice cuántos quedan y hay un farolillo de feria por cada uno, hasta donde caben. Delante, la barra de madera con el plato de la receta.
+- **Luz:** amanecer, día, atardecer o noche, según la salida y la puesta del sol calculadas para Sevilla. De noche se encienden faroles y farolillos. Android puede retrasar el cambio.
 - **Tamaños:** en el pequeño y en la franja solo cabe una propuesta: se alternan sitio y receta. Desde el mediano se ven las dos.
 - **Toques:** la fachada abre el sitio y el plato abre la receta en la aplicación (`?id=`). El widget no escribe nada.
 - **Datos:** lectura sin clave del script (GET) cada dos horas: nombres, categorías, direcciones y el número de visitados.
@@ -20,3 +20,4 @@
 - Rediseño pintado, con el mismo mundo que la aplicación.
 - Retirada la lista de los demás sitios del tamaño grande: competía con el dibujo y la calle de la aplicación la sustituye.
 - Retirado el botón de actualizar: los datos se cargan solos.
+- 28/12/2026. Mismo cambio que en la aplicación: fuera neón, toldo de rayas y mantel de cuadros.

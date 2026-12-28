@@ -1,7 +1,7 @@
 # Funcionamiento
 
 - `index.html`: estructura. `estilo.css`: aspecto. `datos.js`: conexión con la hoja y cola de envíos.
-- `js/dibujos.js`: iconos, fachadas y platos (SVG generados). `js/cielo.js`: hora y luz. `js/base.js`: ventanas, avisos y utilidades. `js/calle.js`: mapa y sitios. `js/mesa.js`: recetas. `js/cocina.js`: cocinar paso a paso. `js/app.js`: cambio de vista, opciones y arranque. Se cargan en ese orden y comparten variables globales.
+- `js/dibujos.js`: iconos y platos (SVG generados). `js/fachadas.js`: casas, barra, mobiliario y horizonte. `js/cielo.js`: hora y luz. `js/base.js`: ventanas, avisos y utilidades. `js/calle.js`: mapa y sitios. `js/mesa.js`: recetas. `js/cocina.js`: cocinar paso a paso. `js/app.js`: cambio de vista, opciones y arranque. Se cargan en ese orden y comparten variables globales.
 - `sw.js` y `manifest.json`: instalación, uso sin cobertura y recepción de enlaces compartidos. `fuentes/`: tipografías propias, sin pedir nada a Google Fonts.
 - **Guardado:** primero en el dispositivo y después en la hoja. Sin cobertura queda en cola. Si dos dispositivos cambian la misma ficha, gana el último en enviar.
 - **Hoja:** pestañas «Sitios», «Recetas» y «Veces», una fila por ficha. Las columnas se localizan por su cabecera: se pueden mover, no renombrar.

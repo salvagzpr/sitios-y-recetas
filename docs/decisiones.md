@@ -13,3 +13,4 @@
 - 27/12/2026. Platos y fachadas se dibujan por código. Descartadas las fotos de las webs de recetas como imagen principal: son ajenas, pesan y no existen en las recetas propias.
 - 27/12/2026. El código del widget sí se guarda en `widget/`, con la dirección del script sustituida por un marcador.
 - 28/12/2026. Icono rehecho según el diseño de la calle y la mesa: el rediseño del 27 había conservado el antiguo. Lleva `?v=` para que el móvil lo renueve.
+- 28/12/2026. Fachadas rehechas como bares de pueblo sevillano, con fotos de Salvador y calles de La Puebla del Río como modelo. Ver `docs/fachadas.md`.
