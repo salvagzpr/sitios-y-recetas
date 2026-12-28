@@ -31,8 +31,8 @@
 
 - Hasta cuatro páginas. Se reducen en el dispositivo a 2000 px y se envían al script (`foto_`), que las pasa a Gemini y recibe la receta en JSON.
 - `ORDEN` pide copiar sin completar ni convertir, y marcar con [?] o [ilegible] lo que no se lea bien. Las lecturas dudosas se muestran aparte, junto a la foto, antes de guardar.
-- `MODELOS`: si uno llega a su límite gratuito o se retira, se prueba el siguiente.
-- La clave la escribe el usuario en la aplicación una vez y el script la comprueba antes de guardarla. La página no puede volver a leerla.
+- `MODELOS`, en orden de uso: 3.6-flash (10 s), 3.5-flash-lite (0,4 s) y 3.8-flash (más de un minuto el 28/12/2026; por eso va el último). `RAPIDOS`, para los datos de sitios. Para volver a medir: operación `mide`. Si uno llega a su límite gratuito o se retira, se prueba el siguiente.
+- La clave la escribe el usuario en la aplicación una vez y el script la comprueba pidiendo la lista de modelos, que responde al momento, y solo la rechaza si Google dice que no vale. La página no puede volver a leerla.
 - En el uso gratuito, Google puede emplear lo enviado para mejorar sus productos: la aplicación lo avisa.
 
 ## Veces que se ha hecho

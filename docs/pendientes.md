@@ -2,7 +2,7 @@
 
 De Salvador:
 
-- Poner la clave de Gemini en la aplicación y probar con un libro y un manuscrito reales.
+- Probar la lectura de fotos con un libro y un manuscrito reales.
 - Comprobar en el móvil: instalación desde Chrome, «Compartir» desde Google Maps y desde el navegador, ubicación, temporizadores y widget.
 - Completar los dos sitios de los que la nota original daba pocos datos.
 - Confirmar si sigue abierto el sitio que ya no aparece en Google Maps, y la dirección del que está «Sin colocar».
@@ -10,7 +10,6 @@ De Salvador:
 Por comprobar:
 
 - `pruebas/prueba.py` falla de forma esporádica (2 de unas 20 pasadas el 28/12/2026) al guardar una receta después de «Pasarlo a la receta»: la receta no se reabre. No reproducido a voluntad; causa sin aislar. Si ocurre en el móvil, anotar qué se veía.
-- La búsqueda con Gemini se ha probado solo con respuestas simuladas: falta hacerlo con la clave real.
 
 Posibles mejoras, sin decidir:
 
