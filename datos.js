@@ -25,3 +25,6 @@ return{hay:()=>!!E,sitios:S,recetas:R,veces:V,pide,envia,pendientes:pend,al(f){a
   async trae(){if(!E)return;try{const r=await pide('todo');S.recibe(r.sitios);R.recibe(r.recetas);if(r.veces)V.recibe(r.veces);await envia()}catch(e){estado(e)}}}
 })();
 addEventListener('online',()=>DATOS.envia());
+// Con la página ya abierta, el enlace personal solo cambia lo que va tras #: se recarga para recogerlo. Otra ventana sin conectar se recarga al conectarse una.
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#enlace='))location.reload()});
+addEventListener('storage',e=>{if(e.key=='syr-enlace'&&!e.oldValue&&e.newValue)location.reload()});

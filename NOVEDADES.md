@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · El enlace personal conecta siempre
+- Abrir el enlace personal con la aplicación ya abierta no la conectaba. Ahora sí.
+
 ## 28/12/2026 · Clave de Gemini
 - Al guardar la clave ya no aparece «tarda demasiado»: se comprueba en un par de segundos.
 - Las fotos de recetas se leen en unos 15 segundos.
