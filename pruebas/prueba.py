@@ -24,7 +24,7 @@ def red(r):
         if op=='leer':return j({'ok':True,'r':{'n':'Solomillo al whisky','ing':['1.500 g de solomillo','1/2 vaso de whisky','2-3 ajos','Sal <b>'],'pas':['Salsa:','Dorar 10 minutos.','Reducir media hora.'],'rac':'4 personas','t':'30 min','fue':'Web X','url':'https://x.es/1','img':''}})
         if op=='gemini':E['gemini']=1;return j({'ok':True,'r':'guardada'})
         if op=='foto':return j({'ok':True,'r':{'n':'Tortilla de la abuela','ing':['3 patatas','2 huevos [?]'],'pas':['Freír.','Cuajar.'],'rac':'4','t':'','nota':'Margen: poca sal','fue':'','dudas':['Los huevos: 2 o 7']}} if E['gemini'] else {'ok':False,'error':'sin clave de Gemini'})
-        if op=='datos':return j({'ok':True,'r':{'tel':'954111222','ano':'1965','fuen':'OpenStreetMap','ia':False,'fach':{'o':'ia','pared':'#ffffff','pl':1,'rot':{'t':'toldo','f':'#112233','l':'#ffffff'},'hueco':'"><img onerror=1>'}}})
+        if op=='datos':return j({'ok':True,'r':{'tel':'954111222','ano':'1965','fuen':'OpenStreetMap','ia':False,'fach':E.get('fach') or {'o':'ia','pared':'#ffffff','pl':1,'rot':{'t':'toldo','f':'#112233','l':'#ffffff'},'hueco':'"><img onerror=1>'}}})
         if op=='enlace':return j({'ok':True,'r':{'n':'Bar Nuevo','dir':'C. Feria, 1, 41003 Sevilla','maps':q['u']}})
     if 'photon' in u:return j({'features':[] if 'Nuevo' in U.unquote(u) else [{'geometry':{'coordinates':[-5.99,37.39]},'properties':{'name':'Sushi Uno','osm_key':'amenity','osm_value':'restaurant','street':'Calle Sol','housenumber':'3','city':'Sevilla'}}]}) if E['osm'] else r.abort()
     if 'overpass' in u:return j({'elements':[{'tags':{'name':'Otro','phone':'600000000'}},{'tags':{'name':'Bar Nuevo','phone':'+34 955 00 00 00; 1','opening_hours':'Mo-Fr 12:00-16:00'}}]})
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     def nueva(**k):
         c=b.new_context(**{'viewport':{'width':390,'height':800},'locale':'es-ES','timezone_id':'Europe/Madrid','service_workers':'block','permissions':['clipboard-read','clipboard-write'],**k});c.route('**/*',red);g=c.new_page();g.on('pageerror',lambda x:err.append(str(x)));return g
     g=nueva();s=lambda n:(g.wait_for_timeout(500),g.screenshot(path=cap/f'{n}.png'));ck=lambda t:g.locator('#dlg').get_by_role('button',name=t).first.click();ab=lambda:g.locator('#dlg').is_visible();LINK=O+'#enlace='+U.quote(G+'|'+K,safe='')
-    ab_=g.locator('#dlg');lib_=lambda:g.wait_for_function("!document.querySelector('#dlg').open");ficha=lambda t:g.locator('.bar',has_text=t).first.evaluate('b=>b.click()')
+    ab_=g.locator('#dlg');lib_=lambda:g.wait_for_function("!document.querySelector('#dlg').open");ficha=lambda t:g.locator(f'.bar[aria-label*="{t}"]').first.evaluate('b=>b.click()')
     g.goto(O);assert g.get_by_text('Falta su enlace personal').is_visible();g.goto('about:blank');g.goto(LINK);g.wait_for_selector('.bar');s('1-calle');assert '#' not in g.url
     n=len(copia['sitios']);assert g.locator('.bar').count()==n;assert g.locator('.pincho').count()==sum(1 for x in copia['sitios'] if x.get('lat'))
     # Del plano a la calle y a la ficha
@@ -54,6 +54,9 @@ with sync_playwright() as p:
     g.goto(O+'?ctitulo=Bar%20Nuevo&ctexto='+U.quote('Bar Nuevo https://maps.app.goo.gl/abc'));g.wait_for_selector('#dlg #n');assert g.input_value('#n')=='Bar Nuevo' and 'aproximada' in g.input_value('#o');ck('Guardar');g.wait_for_timeout(1500)
     x=[v for v in H['sitios'].values() if v['n']=='Bar Nuevo'][0];assert x['lat']=='37.400000' and x['maps'].endswith('abc');assert any(v['n']=='Sin sitio' and v['lat'] for v in H['sitios'].values());assert any(v.get('op')=='Muy bueno' and v['pts']=='4' for v in H['sitios'].values())
     assert x['tel']=='+34955000000' and x['ano']=='1965' and x['hor']=='lun-vie 12:00-16:00' and x['fuen']=='OpenStreetMap';ficha('Bar Nuevo');assert g.locator('.llama').get_attribute('href')=='tel:+34955000000' and g.get_by_text('955 000 000').is_visible() and g.get_by_text('Fachada aproximada').is_visible() and g.locator('img[onerror]').count()==0
+    # La fachada aproximada se sustituye por una vista en foto, y la vista en foto no se toca
+    E['fach']={'o':'foto','pared':'#c9ae8c','pis':['CvC','aBr','<x>'],'baj':'ept','rot':{'t':'cartel','f':'#112233','l':'#ffffff'}};g.evaluate("completa(S.todas().find(s=>s.n=='Bar Nuevo').id,1)");g.get_by_role('button',name='Ver fachada').click();lib_();g.wait_for_timeout(900);assert 'Bar Nuevo' in g.locator('.bar.on').get_attribute('aria-label') and g.locator('.bar.on [fill="#c9ae8c"]').count();s('3c-fachada')
+    E['fach']['pared']='#ff0000';g.evaluate("completa(S.todas().find(s=>s.n=='Bar Nuevo').id,1)");g.wait_for_selector('text=ya está dibujada');assert g.locator('[fill="#ff0000"]').count()==0;ficha('Bar Nuevo');assert g.get_by_role('button',name='Buscar web').is_visible()
     ck('Editar');g.locator('details summary').click();g.fill('#hor','lun a vie: 12-16');s('3b-datos');ck('Guardar');lib_();ficha('Bar Nuevo');assert g.get_by_text('lun a vie: 12-16').is_visible();ck('Cerrar');lib_()
     g.locator('#sorteo').click();assert g.get_by_role('button',name='Entrar').is_visible()
     # Recetas
