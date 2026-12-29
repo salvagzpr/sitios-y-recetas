@@ -1,5 +1,10 @@
 # Novedades
 
+## 29/12/2026 · Fachadas más fieles
+- Las seis fachadas reales de la calle se han vuelto a dibujar: número y forma de las ventanas, balcones, persianas, rótulo, toldo y orden de la puerta y los escaparates.
+- El botón de la ficha dice qué falta por buscar («Buscar año de apertura»). Si no encuentra nada nuevo, lo explica.
+- Cuando encuentra una fachada, «Ver fachada» lleva a ella en la calle.
+
 ## 28/12/2026 · Logo nuevo sin desinstalar
 - El logo del móvil cambia por pasos hasta llegar al nuevo. Durante unos días puede verse una mezcla del antiguo y el nuevo.
 
