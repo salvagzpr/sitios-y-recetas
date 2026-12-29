@@ -30,3 +30,7 @@ El modelo se alterna según el orden de alta (`fachada(s, orden)`), para que no 
 
 - Rótulos de neón y toldos de rayas: parecían de bar americano o italiano.
 - Dibujar cada bar como es en realidad: exigiría una foto y un dibujo por sitio.
+
+## Fachadas reales: por qué se rehicieron (29/12/2026)
+
+Salvador no apreciaba el cambio en la calle. Dos causas: el botón no rehace una fachada que ya existe, y las reales compartían plantilla (tres ventanas iguales por planta, los mismos huecos abajo, la misma letra), de modo que solo variaba el color. Ahora cada hueco se describe por separado (`pis`, `baj`). En las fachadas con detalle no se añaden adornos inventados (farolillo, barril, pizarra, gitanillas) ni el tipo de cocina bajo el nombre.
