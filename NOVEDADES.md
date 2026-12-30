@@ -1,5 +1,9 @@
 # Novedades
 
+## 30/12/2026 · Apertura inmediata
+- Se abre al instante con lo guardado en el móvil, también con mala cobertura.
+- Los cambios nuevos se descargan por detrás y se ven en la siguiente apertura.
+
 ## 29/12/2026 · Fachadas más fieles
 - Las seis fachadas reales de la calle se han vuelto a dibujar: número y forma de las ventanas, balcones, persianas, rótulo, toldo y orden de la puerta y los escaparates.
 - El botón de la ficha dice qué falta por buscar («Buscar año de apertura»). Si no encuentra nada nuevo, lo explica.
