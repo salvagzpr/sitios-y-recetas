@@ -26,7 +26,7 @@ def red(r):
         q=U.unquote_plus(u.split('&q=')[1]);return j({'features':[{'geometry':{'coordinates':[b,a]},'properties':{'name':n,'osm_key':k,'osm_value':v,'city':c,'state':'Andalucía','country':'España'}} for n,(k,v,c,b,a) in PH.items() if n in q]})
     if 'wikipedia.org' in u:
         q=U.parse_qs(U.urlparse(u).query)['gsrsearch'][0]
-        if 'Alhambra' in q and '//es.' in u:return j({'query':{'pages':{'1':{'index':1,'title':'Alhambra','fullurl':'https://es.wikipedia.org/wiki/Alhambra','extract':'La Alhambra es un <b>complejo</b> monumental.','thumbnail':{'source':'https://upload.wikimedia.org/x/500px-a.jpg'},'coordinates':[{'lat':37.1769,'lon':-3.5897}]},'2':{'index':0,'title':'Alhambra (Ciudad Real)','fullurl':'https://es.wikipedia.org/wiki/Otra','coordinates':[{'lat':38.9,'lon':-3.05}]}}}})
+        if 'Alhambra' in q and '//es.' in u:return j({'query':{'pages':{'1':{'index':1,'title':'Alhambra','fullurl':'https://es.wikipedia.org/wiki/Alhambra','extract':'La Alhambra es un <b>complejo</b> monumental.','thumbnail':{'source':"https://thumb.wikimedia.org/x/500px-l'a.jpg"},'coordinates':[{'lat':37.1769,'lon':-3.5897}]},'2':{'index':0,'title':'Alhambra (Ciudad Real)','fullurl':'https://es.wikipedia.org/wiki/Otra','coordinates':[{'lat':38.9,'lon':-3.05}]}}}})
         return j({'batchcomplete':''})
     if 'overpass' in u:return j({'elements':[]})
     if 'nominatim' in u:return j([])
@@ -49,24 +49,27 @@ with sync_playwright() as p:
     bar('Castillo Alto').evaluate('b=>b.click()');assert g.locator('.postal img').count()==0 and g.get_by_text('Vale la pena').is_visible();ck('Cerrar');lib_()
     # Alta desde el buscador: ámbito, tipo, foto y descripción solos; no hay consulta al script para un monumento
     antes=pedidos.count('datos');g.click('#anade');g.fill('#q','Alhambra');ck('Buscar');g.wait_for_selector('[data-i]');assert 'Monumento · Granada' in g.inner_text('#res');g.locator('[data-i]').click();assert g.locator('[data-g0=monum]').get_attribute('aria-pressed')=='true' and g.input_value('#c')=='Monumento';s('3-alta');ck('Guardar');lib_();g.wait_for_timeout(1500)
-    x=[v for v in H['sitios'].values() if v['n']=='Alhambra'][0];assert x['gr']=='monum' and x['wiki'].endswith('/Alhambra') and x['img'].startswith('https://upload') and x['dato']=='La Alhambra es un <b>complejo</b> monumental.',x;assert pedidos.count('datos')==antes
+    x=[v for v in H['sitios'].values() if v['n']=='Alhambra'][0];assert x['gr']=='monum' and x['wiki'].endswith('/Alhambra') and x['img'].startswith('https://thumb') and x['dato']=='La Alhambra es un <b>complejo</b> monumental.',x;assert pedidos.count('datos')==antes
     bar('Alhambra').evaluate('b=>b.click()');assert g.locator('.postal img').get_attribute('src')==x['img'] and g.locator('.tarjeta b',has_text='complejo').count()==0 and g.get_by_role('link',name='Wikipedia',exact=True).is_visible();s('4-ficha');ck('Editar');g.locator('[data-g0=museo]').click();assert g.input_value('#c')=='Museo';ck('Guardar');lib_();assert g.locator('.banderola',has_text='Museos 1').count()
     g.click('#anade');g.fill('#q','Ronda');ck('Buscar');g.wait_for_selector('[data-i]');assert 'Pueblo · Andalucía, España' in g.inner_text('#res');g.locator('[data-i]').click();ck('Guardar');lib_()
     g.click('#anade');g.fill('#q','Cabo');ck('Buscar');g.wait_for_selector('#res .err')
+    g.fill('#q','Ronda Alcalá');ck('Buscar');g.wait_for_selector('#res .ojo')
     # A mano y sin pista: hay que decir qué es
-    ck('Escribirlo a mano');g.fill('#n','Algo');ck('Guardar');assert g.get_by_text('Elija qué es').is_visible();g.locator('[data-g0=otro]').click();ck('Guardar');g.wait_for_selector('#coloca:not([hidden])');g.wait_for_timeout(600);g.mouse.click(90,200);g.wait_for_timeout(400);assert [v for v in H['sitios'].values()] and g.locator('#coloca').is_hidden()
+    ck('Escribirlo a mano');g.fill('#n','Algo');ck('Guardar');assert g.get_by_text('Elija qué es').is_visible();g.locator('[data-g0=otro]').click();ck('Guardar');g.wait_for_selector('#coloca:not([hidden])');g.wait_for_timeout(600);g.mouse.click(90,200);g.wait_for_timeout(400);assert g.locator('#coloca').is_hidden()
+    # Sin colocar: aparece en la lista al momento
+    n=g.locator('.bar').count();g.click('#anade');ck('Escribirlo a mano');g.fill('#n','Sin sitio');g.locator('[data-g0=verde]').click();ck('Guardar');g.wait_for_selector('#nocol');g.wait_for_timeout(500);g.click('#nocol');g.wait_for_timeout(300);assert g.locator('.bar').count()==n+1 and g.locator('.bar[aria-label*="Sin sitio"] .acera').inner_text()=='Sin colocar'
     # Compartido desde Google Maps
     g.goto(O+'?ctexto='+U.quote('Mercadillo https://maps.app.goo.gl/abc'));g.wait_for_selector('#dlg #n');assert g.locator('[data-g0=mercado]').get_attribute('aria-pressed')=='true';ck('Guardar');lib_()
     # Un hotel sí pide datos al script, y una fachada de bar no se le cuela
     bar('Hotel Sol').evaluate('b=>b.click()');ck('Buscar');g.wait_for_timeout(900);x=H['sitios']['c'];g.wait_for_timeout(900);x=H['sitios']['c'];assert x.get('tel')=='954111222' and not x.get('fach') and not x.get('ano'),x;ck('Cerrar');lib_()
     # Mismo nombre y distinta cosa: no vale
     assert g.evaluate("[['iglesia','san','nicolas'],['mirador','san','nicolas'],['alhambra']].map(t=>otraCosa(t,['mirador','san','nicolas']))")==[True,False,False]
-    assert g.evaluate("[['Église Saint-Nicolas','Mirador de San Nicolás'],['Château de Ronda','Castillo de Ronda'],['Parque de atracciones Isla','Isla']].map(([a,b])=>otroAmbito(a,b))")==[True,False,False] and g.evaluate("adivinaGrupo('Parque de atracciones Isla').gr")=='ocio'
+    assert g.evaluate("[['Église Saint-Nicolas','Mirador de San Nicolás'],['Château de Ronda','Castillo de Ronda'],['Parque de atracciones Isla','Isla']].map(([a,b])=>otroAmbito(a,b))")==[True,False,False] and g.evaluate("adivinaGrupo('Parque de atracciones Isla').gr")=='ocio' and g.evaluate("['Ronda Alcalá','Barrio Alto','Cala Salada','Río Huesna'].map(n=>adivinaGrupo(n).gr||'')")==['','','playa','campo']
     # Solo mapa, y se recuerda
     g.click('#amplia');g.wait_for_timeout(600);assert g.locator('#calle').is_hidden();s('5-solo-mapa');g.goto(O);g.wait_for_selector('.banderola');assert g.locator('body.amplio').count()==1;g.click('#amplia');g.wait_for_timeout(500)
     # Comer: solo bares; un museo dado de alta allí lleva al mapa
     n=g.locator('.bar').count();g.locator('nav [data-v=comer]').click();g.wait_for_timeout(900);assert g.locator('.bar').count()==1 and g.locator('#titulo').inner_text().endswith('Bares');g.locator('#sitios [data-ir]').click();g.wait_for_timeout(800);assert g.locator('#recetas').is_visible();g.locator('nav [data-v=sitios]').click();g.wait_for_timeout(700);g.locator('nav [data-v=comer]').click();g.wait_for_timeout(700);assert g.locator('#recetas').is_visible();g.locator('nav [data-v=sitios]').click();g.wait_for_timeout(700);assert g.locator('.bar').count()==n
-    for w,h in((320,568),(360,740),(1200,760)):
+    for w,h in((320,568),(360,740),(1200,760),(1229,476),(800,360)):
         m=nueva(viewport={'width':w,'height':h});m.goto(LINK);m.wait_for_selector('.bar');m.evaluate("Cielo.pinta(new Date('2027-05-10T12:00'))");m.wait_for_timeout(600);m.screenshot(path=cap/f'L9-{w}.png');assert m.evaluate('document.documentElement.scrollWidth<=innerWidth')
         m.locator('nav [data-v=comer]').click();m.wait_for_timeout(700);assert m.evaluate("[...document.querySelectorAll('#sitios .rotulos button')].filter(b=>b.offsetWidth).every(b=>b.getBoundingClientRect().right<=innerWidth)"),w
 assert not err,err;print('lugares correctos')
