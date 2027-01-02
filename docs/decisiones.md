@@ -20,4 +20,5 @@
 - 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
 - 02/01/2027. De sitios para comer a lugares por descubrir, pedido por Salvador. Mapa con paisaje; comer pasa a ser una parte. Ver `docs/lugares.md`.
 - 02/01/2027. Nombre provisional, «Por descubrir»: lo cambiará él. Por eso no se toca el icono todavía.
+- 02/01/2027. El widget se queda como está, solo con bares y recetas: Salvador no quiere más trabajo en él.
 - 29/12/2026. Fachadas reales con la composición de cada edificio, no solo sus colores. Ver `docs/fachadas.md`.

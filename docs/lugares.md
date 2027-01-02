@@ -46,3 +46,4 @@ Salvador pidió añadir los seis lugares de una nota suya y ver qué tal. Lo que
 - Los nombres traducidos («Isla», «Cubierta de la base submarina») no siempre se encuentran: buscar en el idioma del lugar.
 - Corregido: lugar sin colocar que no salía hasta recargar; ninguna foto se mostraba, porque Wikipedia las da ahora desde `thumb.wikimedia.org`; «Alcalá» se tomaba por una cala; etiqueta cortada en pantallas bajas; mapa en una rendija en ventanas bajas; resultados ajenos sin aviso.
 - Los alojamientos pequeños se quedan sin teléfono ni web: ni OpenStreetMap ni el script los encuentran.
+- Los tres alojamientos son los de Alcalá de Guadaíra: confirmado por Salvador.
