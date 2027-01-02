@@ -1,5 +1,7 @@
 # Widget
 
+> Sigue siendo el de comer, con el nombre «Comida». Los lugares de otro tipo no le llegan (`doGet`).
+
 «Comida» (antes, «Sitios y recetas»), de Android, en la aplicación Claude. Propone un sitio por visitar y una receta; «Otra idea» cambia la propuesta y cada día cambia sola.
 
 - **Dibujo:** un bar encalado con azotea, reja y zócalo de azulejos. El nombre va en un retablo o en un toldo rotulado, según el número de letras; el tipo y la ciudad, en el faldón. Una placa dice cuántos quedan y hay un farolillo de feria por cada uno, hasta donde caben. Delante, la barra de madera con el plato de la receta.

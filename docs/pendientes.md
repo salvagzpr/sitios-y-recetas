@@ -2,6 +2,8 @@
 
 De Salvador:
 
+- Decidir el nombre definitivo. Con él, rehacer el icono (hoy, el de «Comida») y el nombre en los manifiestos, `index.html` y el catálogo de «Mis aplicaciones».
+- Decidir si el widget propone también lugares. Hoy solo recibe bares y recetas.
 - Probar la lectura de fotos con un libro y un manuscrito reales.
 - Comprobar en el móvil: instalación desde Chrome, «Compartir» desde Google Maps y desde el navegador, ubicación, temporizadores y widget.
 - Completar los dos sitios de los que la nota original daba pocos datos.

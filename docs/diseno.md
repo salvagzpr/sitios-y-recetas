@@ -1,6 +1,11 @@
 # Diseño
 
-Idea elegida por Salvador el 27/12/2026: tres escenas de una misma salida a comer.
+Idea elegida por Salvador el 27/12/2026: tres escenas de una misma salida a comer. Desde el 02/01/2027 las precede el paisaje.
+
+## El paisaje (mapa)
+
+- El mismo plano de papel, con una banderola por lugar y el logo de su categoría. Abajo, un paseo con un dibujo por lugar; al fondo, sierra, lomas con olivos y un pueblo.
+- La información del lugar tocado va en una etiqueta de viaje. Detalle en `docs/lugares.md`.
 
 ## La calle (sitios)
 
