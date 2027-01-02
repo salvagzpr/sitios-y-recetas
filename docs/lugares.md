@@ -24,7 +24,7 @@ Pedido por Salvador el 02/01/2027 (notas 34 y 35): que el restaurante deje de se
 
 ## Foto y datos
 
-- **Wikipedia** (`datosWiki`): foto, dos frases y enlace. El título ha de llevar las palabras del nombre y el artículo, coordenadas cercanas; si los dos dicen qué son, ha de ser lo mismo (`otraCosa`). Si no está en la española, se busca en la francesa, la portuguesa y la inglesa, de las que no se toma el texto. Columnas «Foto» y «Wikipedia». Solo se cargan fotos de `upload.wikimedia.org`.
+- **Wikipedia** (`datosWiki`): foto, dos frases y enlace. El título ha de llevar las palabras del nombre y el artículo, coordenadas cercanas; si los dos dicen qué son, ha de ser lo mismo (`otraCosa` y, entre idiomas, `otroAmbito`). Si no está en la española, se busca en la francesa, la portuguesa y la inglesa, de las que no se toma el texto. Columnas «Foto» y «Wikipedia». Solo se cargan fotos de `upload.wikimedia.org`.
 - **OpenStreetMap**: web y horario, según el ámbito (`CLASES`).
 - **Script** (`datos`): solo hoteles, museos, tiendas y ocio, para el teléfono y la web. No mira fotos de fachada.
 - No se busca lo que no tiene sentido: una playa no tiene teléfono (`datosDe`).
