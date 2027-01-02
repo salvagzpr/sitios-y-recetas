@@ -5,7 +5,7 @@
  * GET sin clave: solo nombres, categorías, direcciones y rasgos de la fachada de lo pendiente de comer, para el widget. No escribe nada.
  */
 const PAGINA = 'https://salvagzpr.github.io/sitios-y-recetas/';
-const SITIOS = { id: 'ID', n: 'Nombre', cat: 'Categoría', dir: 'Dirección', lat: 'Latitud', lng: 'Longitud', est: 'Estado', fecha: 'Fecha de visita', pts: 'Valoración', op: 'Qué me ha parecido', nota: 'Nota previa', maps: 'Google Maps', alta: 'Fecha de alta', tel: 'Teléfono', web: 'Web', hor: 'Horario', ano: 'Abierto desde', dato: 'Curiosidad', fuen: 'Fuente de los datos', fach: 'Fachada (no editar)', gr: 'Ámbito', img: 'Foto', wiki: 'Wikipedia' };
+const SITIOS = { id: 'ID', n: 'Nombre', cat: 'Categoría', dir: 'Dirección', lat: 'Latitud', lng: 'Longitud', est: 'Estado', fecha: 'Fecha de visita', pts: 'Valoración', op: 'Qué me ha parecido', nota: 'Nota previa', maps: 'Google Maps', alta: 'Fecha de alta', tel: 'Teléfono', web: 'Web', hor: 'Horario', ano: 'Abierto desde', dato: 'Curiosidad', fuen: 'Fuente de los datos', fach: 'Fachada (no editar)', gr: 'Ámbito', img: 'Foto', wiki: 'Wikipedia', ruta: 'Trazado (no editar)' };
 const RECETAS = { id: 'ID', n: 'Nombre', cat: 'Categoría', rac: 'Raciones', t: 'Tiempo', ing: 'Ingredientes', pas: 'Preparación', nota: 'Mis notas', fue: 'Fuente', url: 'Enlace', img: 'Foto', orig: 'Versión original (no editar)', alta: 'Fecha de alta' };
 const VECES = { id: 'ID', rec: 'ID receta', n: 'Receta', fecha: 'Fecha', pts: 'Valoración', como: 'Cómo ha salido', cam: 'Qué cambiar la próxima vez', hecho: 'Cambio incorporado', alta: 'Fecha de alta' };
 const HOJAS = { sitios: ['Sitios', SITIOS], recetas: ['Recetas', RECETAS], veces: ['Veces', VECES] };
