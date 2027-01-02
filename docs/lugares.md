@@ -24,7 +24,7 @@ Pedido por Salvador el 02/01/2027 (notas 34 y 35): que el restaurante deje de se
 
 ## Foto y datos
 
-- **Wikipedia** (`datosWiki`): foto, dos frases y enlace. El título ha de llevar las palabras del nombre y el artículo, coordenadas cercanas; si los dos dicen qué son, ha de ser lo mismo (`otraCosa` y, entre idiomas, `otroAmbito`). Si no está en la española, se busca en la francesa, la portuguesa y la inglesa, de las que no se toma el texto. Columnas «Foto» y «Wikipedia». Solo se cargan fotos de `upload.wikimedia.org`.
+- **Wikipedia** (`datosWiki`): foto, dos frases y enlace. El título ha de llevar las palabras del nombre y el artículo, coordenadas cercanas; si los dos dicen qué son, ha de ser lo mismo (`otraCosa` y, entre idiomas, `otroAmbito`). Si no está en la española, se busca en la francesa, la portuguesa y la inglesa, de las que no se toma el texto. Columnas «Foto» y «Wikipedia». Solo se cargan fotos de `upload` y `thumb.wikimedia.org` (la API pasó a dar las segundas).
 - **OpenStreetMap**: web y horario, según el ámbito (`CLASES`).
 - **Script** (`datos`): solo hoteles, museos, tiendas y ocio, para el teléfono y la web. No mira fotos de fachada.
 - No se busca lo que no tiene sentido: una playa no tiene teléfono (`datosDe`).
@@ -37,3 +37,12 @@ Pedido por Salvador el 02/01/2027 (notas 34 y 35): que el restaurante deje de se
 ## Comprobado con los servicios reales (02/01/2027)
 
 Nueve lugares buscados desde la aplicación publicada, sin guardar: parque, castillo, dos pueblos (uno francés), playa, mirador y hotel, entre ellos. Ámbito, foto y artículo correctos salvo el mirador de San Nicolás, al que daba el artículo de la iglesia; corregido. Falta verlo en el móvil de Salvador.
+
+## Primera carga real (02/01/2027)
+
+Salvador pidió añadir los seis lugares de una nota suya y ver qué tal. Lo que salió:
+
+- OpenStreetMap no tiene muchos hostales pequeños: con enlace de Google Maps entran bien, con ciudad y posición.
+- Los nombres traducidos («Isla», «Cubierta de la base submarina») no siempre se encuentran: buscar en el idioma del lugar.
+- Corregido: lugar sin colocar que no salía hasta recargar; ninguna foto se mostraba, porque Wikipedia las da ahora desde `thumb.wikimedia.org`; «Alcalá» se tomaba por una cala; etiqueta cortada en pantallas bajas; mapa en una rendija en ventanas bajas; resultados ajenos sin aviso.
+- Los alojamientos pequeños se quedan sin teléfono ni web: ni OpenStreetMap ni el script los encuentran.
