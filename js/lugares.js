@@ -16,17 +16,17 @@ mapa:'<path d="M3 5.500 9 3l6 2.500L21 3v15.500L15 21l-6-2.500L3 21zM9 3v15.500M
 // n: nombre en los filtros; uno: tipo que se propone; que: cómo se llama al dar de alta; faltan: datos que tiene sentido buscar.
 const GRUPOS={
 comer:{n:'Comer',uno:'',ico:'plato',a:'#8f1d2c',b:'#f6e6c8',re:/restaur|taberna|bodeg|meson|cafe|cerve|pizz|burger|hambur|sushi|asador|heladeri|kiosc|gastro|\bbar\b|\bventa\b|freidur|marisq|tapas/},
-verde:{n:'Parques',uno:'Parque',ico:'arbol',a:'#3a7a3c',b:'#f4f6d9',re:/parque|jardin|alameda|arboretum|botanic/},
+verde:{n:'Parques',uno:'Parque',ico:'arbol',a:'#3a7a3c',b:'#f4f6d9',re:/parque|\bparc\b|\bpark\b|jardin|alameda|arboretum|botanic/},
 campo:{n:'Naturaleza',uno:'Paraje natural',ico:'monte',a:'#66702a',b:'#f8f1cf',re:/sierra|monte |montana|pico |cumbre|sendero|ruta |cascada|cueva|gruta|bosque|laguna|lago|embalse|rio |valle|canon|desfiladero|volcan|paraje|gorges|cascade|foret/},
 playa:{n:'Playas',uno:'Playa',ico:'ola',a:'#14788f',b:'#fdf0cf',re:/playa|cala |plage|praia|beach|piscina natural/},
 hotel:{n:'Hoteles',uno:'Hotel',ico:'cama',a:'#6d3568',b:'#fdebcf',re:/hotel|hostal|hostel|parador|casa rural|pension|albergue|camping|glamping|gite|auberge|pousada|alojamiento|apartament/},
 pueblo:{n:'Ciudades',uno:'Ciudad',ico:'casas',a:'#b04f28',b:'#fff3df',re:/^ciudad|^pueblo|casco antiguo/},
 mercado:{n:'Mercadillos',uno:'Mercadillo',ico:'puesto',a:'#b9710f',b:'#fff8e0',re:/mercad|rastr|feria|marche|flea|lonja/},
-monum:{n:'Monumentos',uno:'Monumento',ico:'torre',a:'#665a4d',b:'#f8eccb',re:/castillo|alcazar|alcazaba|catedral|iglesia|ermita|monaster|convento|basilica|mezquita|palacio|muralla|torre |ruina|dolmen|acueducto|puente|teatro romano|chateau|abbaye|mosteiro|castelo/},
+monum:{n:'Monumentos',uno:'Monumento',ico:'torre',a:'#665a4d',b:'#f8eccb',re:/castillo|alcazar|alcazaba|catedral|iglesia|ermita|monaster|convento|basilica|mezquita|palacio|muralla|torre |ruina|dolmen|acueducto|puente|teatro romano|chateau|abbaye|eglise|cathedrale|igreja|church|castle|cathedral|mosteiro|castelo/},
 museo:{n:'Museos',uno:'Museo',ico:'museo',a:'#1f4a9a',b:'#f7f3e6',re:/museo|musee|museu|museum|galeria|pinacoteca|centro de arte|fundacion|exposicion/},
 mirador:{n:'Miradores',uno:'Mirador',ico:'vista',a:'#1f6b66',b:'#f0f7e4',re:/mirador|miradouro|belvedere|viewpoint|balcon de/},
 tienda:{n:'Tiendas',uno:'Tienda',ico:'bolsa',a:'#a83260',b:'#fff0ee',re:/tienda|libreria|vinilos|anticuario|taller|artesania|outlet|boutique|centro comercial/},
-ocio:{n:'Ocio',uno:'Ocio',ico:'funcion',a:'#55307f',b:'#ffdf93',re:/teatro|cine|sala |auditorio|concierto|festival|discoteca|balneario|termas|banos arabes|spa |zoo|acuario|parque acuatico|parque de atracciones|circuito|escape|karting|estadio/},
+ocio:{n:'Ocio',uno:'Ocio',ico:'funcion',a:'#55307f',b:'#ffdf93',re:/teatro|\bcine|sala |auditorio|concierto|festival|discoteca|balneario|termas|banos arabes|\bspa\b|zoo|acuario|parque acuatico|parque de atracciones|circuito|escape|karting|estadio/},
 otro:{n:'Otros',uno:'',ico:'rumbo',a:'#355c7d',b:'#f3e6cf',re:/$^/}};
 // Lo apuntado antes de que hubiera ámbitos era todo de comer.
 const grupo=s=>GRUPOS[s.gr]?s.gr:'comer',deComer=s=>grupo(s)=='comer',tipoDe=s=>deComer(s)?tipo(s.cat):GRUPOS[grupo(s)];
@@ -37,7 +37,7 @@ const OSM=[[/^tourism=(hotel|motel|apartment|resort)$/,'hotel','Hotel'],[/^touri
 [/^historic=(castle|fort)/,'monum','Castillo'],[/^historic=(ruins|archaeological_site)/,'monum','Ruinas'],[/^(amenity=place_of_worship|building=(church|cathedral|chapel|monastery))$/,'monum','Iglesia'],[/^(historic=|tourism=(attraction|artwork)|man_made=(tower|lighthouse|bridge)|building=(castle|palace|tower))/,'monum','Monumento'],
 [/^(place=(city|municipality)|boundary=administrative)$/,'pueblo','Ciudad'],[/^place=(town|village|hamlet|isolated_dwelling)$/,'pueblo','Pueblo'],[/^place=(suburb|quarter|neighbourhood)$/,'pueblo','Barrio'],[/^place=(island|islet|archipelago)$/,'playa','Isla'],[/^place=/,'pueblo','Lugar'],
 [/^amenity=marketplace$/,'mercado','Mercado'],[/^(amenity=(restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court)|shop=(bakery|pastry|deli|cheese|wine))$/,'comer',''],[/^shop=/,'tienda','Tienda']];
-function adivinaGrupo(n,clase=''){const o=OSM.find(([r])=>r.test(clase));if(o)return{gr:o[1],cat:o[2]};const t=llano(n)+' ',g=['hotel','museo','mercado','verde','playa','mirador','ocio','monum','comer','tienda','campo','pueblo'].find(k=>GRUPOS[k].re.test(t));return g?{gr:g,cat:GRUPOS[g].uno}:{}}
+function adivinaGrupo(n,clase=''){const o=OSM.find(([r])=>r.test(clase));if(o)return{gr:o[1],cat:o[2]};const t=llano(n)+' ',g=['hotel','museo','mercado','ocio','verde','playa','mirador','monum','comer','tienda','campo','pueblo'].find(k=>GRUPOS[k].re.test(t));return g?{gr:g,cat:GRUPOS[g].uno}:{}}
 
 // ---------- Dibujos del paisaje ----------
 // Todos pisan la misma acera (y = 310) y llevan el nombre en un rótulo propio de lo que son.
