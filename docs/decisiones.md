@@ -22,3 +22,4 @@
 - 02/01/2027. Nombre provisional, «Por descubrir»: lo cambiará él. Por eso no se toca el icono todavía.
 - 02/01/2027. El widget se queda como está, solo con bares y recetas: Salvador no quiere más trabajo en él.
 - 29/12/2026. Fachadas reales con la composición de cada edificio, no solo sus colores. Ver `docs/fachadas.md`.
+- 02/01/2027. Rutas como un ámbito más, con el trazado en una columna de la hoja. Descartado llevarlas a Natureza, que ya tiene rutas GPX: Salvador la pidió en esta aplicación, y es una ruta en coche.
