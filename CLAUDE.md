@@ -1,15 +1,15 @@
-# Comida
+# Por descubrir
 
-Se llamaba «Sitios y recetas» hasta el 28/12/2026. El repositorio, la dirección de la página y la hoja conservan el nombre antiguo para no romper enlaces.
+Nombre provisional desde el 02/01/2027: Salvador lo cambiará. Antes, «Comida» y «Sitios y recetas». El repositorio, la dirección de la página y la hoja conservan el nombre original para no romper enlaces.
 
 > Normas comunes de los proyectos personales: leer antes el CLAUDE.md de salvagzpr/ops (privado). Si hay conflicto, prevalecen las de este archivo.
 
-Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y recetas (buscar, modificar, compartir). Todo se da de alta, se cambia y se borra desde la aplicación.
+Mapa de lugares que quiere descubrir (parques, hoteles, ciudades, mercadillos, sitios para comer…), cada uno con su logo y su dibujo. «Comer» es una parte: bares y recetas. Todo se da de alta, se cambia y se borra desde la aplicación.
 
 ## Normas de obligado cumplimiento
 
 - Repositorio público: nunca subir la clave, el enlace personal, la dirección del script, copias `.json`, opiniones ni recetas.
-- La hoja privada de la cuenta personal es el lugar único de los datos. El widget solo recibe nombres, categorías y direcciones de lo pendiente.
+- La hoja privada de la cuenta personal es el lugar único de los datos. El widget solo recibe nombres, categorías y direcciones de lo pendiente de comer.
 - Todo debe funcionar gratis. Solo la lectura de fotos usa IA (Gemini, con la clave gratuita del autor); lo demás funciona sin ella.
 - Conservar los nombres de pestañas y columnas de la hoja y las claves `syr-*` del navegador, o convertirlos.
 - No usar resultados de la API de Google Maps sobre el mapa de OpenStreetMap: lo prohíben sus condiciones. De Google solo entra lo que trae un enlace compartido por el usuario.
@@ -20,7 +20,7 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 - Si cambia `script/Codigo.gs`: pegarlo en la hoja (Extensiones, Apps Script), ejecutar `preparar` si hay pestañas nuevas y publicar una versión nueva sobre la misma implementación. Una implementación nueva cambia la dirección y rompe el enlace y el widget.
 - Publicar primero el script y después la página.
 - Al cambiar cualquier `.js` o `estilo.css`, subir el número `?v=` en `index.html` y, con el mismo número, `V` y `C` en `sw.js`.
-- Diseño: seguir `docs/diseno.md`. Toda pantalla nueva pertenece a la calle, a la mesa o a la cocina; nada de fichas genéricas.
+- Diseño: seguir `docs/diseno.md`. Toda pantalla nueva pertenece al paisaje, a la calle, a la mesa o a la cocina; nada de fichas genéricas.
 - Lo que venga de la hoja, de una web o de un enlace se pinta siempre con `e()`.
 - Antes de publicar, pasar las pruebas de `docs/pruebas.md`.
 - Actualizar estos `.md` con cada cambio, sin esperar a que se pida.
@@ -34,6 +34,7 @@ Dos partes: sitios para comer (mapa, por visitar, visitados con opinión) y rece
 ## Índice
 
 - `docs/funcionamiento.md`: archivos, datos, script, búsquedas, seguridad y widget.
+- `docs/lugares.md`: ámbitos, logos, dibujos, foto y datos de lo que no es de comer.
 - `docs/diseno.md`: idea visual, reglas y revisión de los tres rasgos que hay que evitar.
 - `docs/fachadas.md`: modelos de fachada, referencias y descartes.
 - `docs/datos-de-sitios.md`: teléfono, horario, año y fachada real: de dónde salen y qué se descartó.

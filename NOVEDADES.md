@@ -1,5 +1,13 @@
 # Novedades
 
+## 02/01/2027 · Por descubrir
+- La aplicación ya no es solo de restaurantes: guarda parques, naturaleza, playas, hoteles, ciudades, mercadillos, monumentos, museos, miradores, tiendas y ocio.
+- Un mapa con todos, cada uno con su logo, y filtros por categoría.
+- Al tocar un logo aparecen los botones de Google Maps, web y más información.
+- Cada lugar tiene su dibujo en el paisaje de abajo. «Solo mapa» lo esconde.
+- Al añadir un lugar conocido, se pone solo su categoría, una foto y una descripción de Wikipedia.
+- Los bares y las recetas siguen igual, en «Comer».
+
 ## 30/12/2026 · Apertura inmediata
 - Se abre al instante con lo guardado en el móvil, también con mala cobertura.
 - Los cambios nuevos se descargan por detrás y se ven en la siguiente apertura.

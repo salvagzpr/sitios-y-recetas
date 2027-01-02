@@ -1,27 +1,27 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Comida</title>
+<title>Por descubrir</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Sitios para comer y recetas, en un cuaderno personal.">
+<meta name="description" content="Lugares por descubrir, con mapa, y recetas.">
 <meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#241c22">
 <link rel="manifest" href="manifest-logo.json"><script src="logo.js?v=1"></script><link rel="icon" href="icono.svg?v=7"><link rel="apple-touch-icon" href="icono-192.png?v=7">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><link rel="stylesheet" href="estilo.css?v=13">
 </head><body>
 <div id="aviso" hidden></div>
 <main>
-<section id="sitios" aria-label="Sitios">
-  <div class="plano"><div id="mapa" role="region" aria-label="Plano de sitios"></div><i class="pliegues"></i>
-    <div class="rotulos"><h1 class="azulejo"><small>calle</small>Sitios</h1><span></span><button id="sorteo" aria-label="Elegir uno al azar"></button><button id="cerca" aria-label="Ordenar por cercanía"></button><button id="indice" aria-label="Buscar en mis sitios"></button><button class="ops" aria-label="Opciones"></button></div>
-    <div id="coloca" hidden><span></span><button id="nocol">Dejarlo sin colocar</button></div></div>
+<section id="sitios" aria-label="Lugares">
+  <div class="plano"><div id="mapa" role="region" aria-label="Mapa de lugares"></div><i class="pliegues"></i>
+    <div class="rotulos"><h1 class="azulejo" id="titulo"></h1><button class="azulejo otra" data-ir="recetas" hidden><small>mesa</small>Recetas</button><span></span><button id="sorteo" aria-label="Elegir uno al azar"></button><button id="cerca" aria-label="Ordenar por cercanía"></button><button id="indice" aria-label="Buscar en mis lugares"></button><button class="ops" aria-label="Opciones"></button></div>
+    <button id="amplia"></button><div id="etiqueta" hidden></div><div id="coloca" hidden><span></span><button id="nocol">Dejarlo sin colocar</button></div></div>
   <div class="escena"><i class="estrellas"></i><i class="astro"></i><div id="tejados"></div><div id="filtros"></div><div id="calle"></div></div>
 </section>
 <section id="recetas" aria-label="Recetas" hidden>
-  <div class="rotulos"><h1 class="azulejo"><small>mesa</small>Recetas</h1><label class="busca"><input id="qr" type="search" placeholder="Buscar un plato" aria-label="Buscar en mis recetas"></label><button class="ops" aria-label="Opciones"></button></div>
+  <div class="rotulos"><button class="azulejo otra" data-ir="bares"><small>calle</small>Bares</button><h1 class="azulejo"><small>mesa</small>Recetas</h1><label class="busca"><input id="qr" type="search" placeholder="Buscar un plato" aria-label="Buscar en mis recetas"></label><button class="ops" aria-label="Opciones"></button></div>
   <div id="servilletas"></div><div id="mesa"></div><button id="masp" hidden>Traer más platos</button>
 </section>
 </main>
-<nav><button data-v="sitios">Sitios</button><button id="anade"></button><button data-v="recetas">Recetas</button></nav>
+<nav><button data-v="sitios">Mapa</button><button id="anade"></button><button data-v="comer">Comer</button></nav>
 <dialog id="dlg"></dialog><div id="msg" popover="manual" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="datos.js?v=12"></script><script src="js/dibujos.js?v=12"></script><script src="js/fachadas.js?v=12"></script><script src="js/reales.js?v=12"></script><script src="js/cielo.js?v=12"></script><script src="js/base.js?v=12"></script><script src="js/calle.js?v=12"></script><script src="js/mesa.js?v=12"></script><script src="js/cocina.js?v=12"></script><script src="js/app.js?v=12"></script>
+<script src="datos.js?v=13"></script><script src="js/dibujos.js?v=13"></script><script src="js/fachadas.js?v=13"></script><script src="js/reales.js?v=13"></script><script src="js/lugares.js?v=13"></script><script src="js/cielo.js?v=13"></script><script src="js/base.js?v=13"></script><script src="js/calle.js?v=13"></script><script src="js/mesa.js?v=13"></script><script src="js/cocina.js?v=13"></script><script src="js/app.js?v=13"></script>
 </body></html>

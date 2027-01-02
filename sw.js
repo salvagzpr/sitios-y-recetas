@@ -1,6 +1,6 @@
 // Permite instalar la aplicación, abrirla al instante y usarla sin cobertura.
-const C='syr-12r',L='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.',V='?v=12',
-FIJOS=['./','estilo.css'+V,'datos.js'+V,...['dibujos','fachadas','reales','cielo','base','calle','mesa','cocina','app'].map(x=>`js/${x}.js${V}`),...['cinzel-latin-700','young-serif-latin-400','yeseva-one-latin-400','kalam-latin-400','kalam-latin-700','alegreya-sans-latin-400','alegreya-sans-latin-700','alegreya-sans-latin-800'].map(x=>`fuentes/${x}.woff2`),'manifest.json','icono-192.png'];
+const C='syr-13',L='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.',V='?v=13',
+FIJOS=['./','estilo.css'+V,'datos.js'+V,...['dibujos','fachadas','reales','lugares','cielo','base','calle','mesa','cocina','app'].map(x=>`js/${x}.js${V}`),...['cinzel-latin-700','young-serif-latin-400','yeseva-one-latin-400','kalam-latin-400','kalam-latin-700','alegreya-sans-latin-400','alegreya-sans-latin-700','alegreya-sans-latin-800'].map(x=>`fuentes/${x}.woff2`),'manifest.json','icono-192.png'];
 // ---- Apertura inmediata: bloque común a todas las aplicaciones. Fuente y explicación: ops/docs/informes/apertura-rapida.md ----
 // Se enseña lo guardado sin esperar a la red. Unos segundos después se comprueba si hay versión nueva y, si la hay,
 // se guarda entera para la próxima apertura: nunca se mezclan archivos de dos versiones.
