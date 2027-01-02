@@ -35,6 +35,7 @@ Mapa de lugares que quiere descubrir (parques, hoteles, ciudades, mercadillos, s
 
 - `docs/funcionamiento.md`: archivos, datos, script, búsquedas, seguridad y widget.
 - `docs/lugares.md`: ámbitos, logos, dibujos, foto y datos de lo que no es de comer.
+- `docs/rutas.md`: rutas con su trazado: cómo se guardan y cómo añadir otra.
 - `docs/diseno.md`: idea visual, reglas y revisión de los tres rasgos que hay que evitar.
 - `docs/fachadas.md`: modelos de fachada, referencias y descartes.
 - `docs/datos-de-sitios.md`: teléfono, horario, año y fachada real: de dónde salen y qué se descartó.

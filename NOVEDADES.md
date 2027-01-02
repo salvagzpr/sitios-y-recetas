@@ -1,5 +1,9 @@
 # Novedades
 
+## 02/01/2027 · Rutas
+- Nueva categoría «Rutas»: el recorrido se ve dibujado en el mapa.
+- Desde la etiqueta o la ficha, «Ver ruta» la encuadra entera y «Google Maps» la abre para seguirla.
+
 ## 02/01/2027 · Primeros lugares de verdad
 - En una ventana baja de ordenador o con el móvil tumbado, el mapa va a la izquierda y el paisaje a la derecha.
 - Un lugar que se deja sin colocar aparece en la lista al momento.
