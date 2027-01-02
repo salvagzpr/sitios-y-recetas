@@ -1,5 +1,11 @@
 # Novedades
 
+## 02/01/2027 · Primeros lugares de verdad
+- En una ventana baja de ordenador o con el móvil tumbado, el mapa va a la izquierda y el paisaje a la derecha.
+- Un lugar que se deja sin colocar aparece en la lista al momento.
+- Si el buscador no encuentra nada que coincida del todo, lo avisa.
+- Se ven fotos de Wikipedia que antes se quedaban sin mostrar.
+
 ## 02/01/2027 · Por descubrir
 - La aplicación ya no es solo de restaurantes: guarda parques, naturaleza, playas, hoteles, ciudades, mercadillos, monumentos, museos, miradores, tiendas y ocio.
 - Un mapa con todos, cada uno con su logo, y filtros por categoría.
