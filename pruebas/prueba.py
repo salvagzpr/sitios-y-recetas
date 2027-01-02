@@ -3,7 +3,7 @@ import json,sys,urllib.parse as U
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
-copia=json.load(open(sys.argv[1]));lib=Path(sys.argv[2]);cap=Path(sys.argv[3]);cap.mkdir(exist_ok=True);raiz=Path(__file__).parent.parent
+copia=json.load(open(sys.argv[1]));copia['sitios']=[{**x,'est':'Por visitar'} for x in copia['sitios'] if x.get('gr','comer')=='comer'];lib=Path(sys.argv[2]);cap=Path(sys.argv[3]);cap.mkdir(exist_ok=True);raiz=Path(__file__).parent.parent
 O='https://salvagzpr.github.io/sitios-y-recetas/';G='https://script.google.com/macros/s/PRUEBA/exec';K='a'*40
 H={'veces':{},'sitios':{x['id']:x for x in copia['sitios']},'recetas':{x['id']:x for x in copia['recetas']}};err=[];E={'gemini':0,'clave':1,'osm':1}
 def red(r):
@@ -27,6 +27,7 @@ def red(r):
         if op=='datos':return j({'ok':True,'r':{'tel':'954111222','ano':'1965','fuen':'OpenStreetMap','ia':False,'fach':E.get('fach') or {'o':'ia','pared':'#ffffff','pl':1,'rot':{'t':'toldo','f':'#112233','l':'#ffffff'},'hueco':'"><img onerror=1>'}}})
         if op=='enlace':return j({'ok':True,'r':{'n':'Bar Nuevo','dir':'C. Feria, 1, 41003 Sevilla','maps':q['u']}})
     if 'photon' in u:return j({'features':[] if 'Nuevo' in U.unquote(u) else [{'geometry':{'coordinates':[-5.99,37.39]},'properties':{'name':'Sushi Uno','osm_key':'amenity','osm_value':'restaurant','street':'Calle Sol','housenumber':'3','city':'Sevilla'}}]}) if E['osm'] else r.abort()
+    if 'wikipedia' in u:return j({})
     if 'overpass' in u:return j({'elements':[{'tags':{'name':'Otro','phone':'600000000'}},{'tags':{'name':'Bar Nuevo','phone':'+34 955 00 00 00; 1','opening_hours':'Mo-Fr 12:00-16:00'}}]})
     if 'nominatim' in u:return j([{'lat':'37.40','lon':'-5.991','category':'highway','type':'x'}])
     r.abort()
@@ -36,8 +37,8 @@ with sync_playwright() as p:
         c=b.new_context(**{'viewport':{'width':390,'height':800},'locale':'es-ES','timezone_id':'Europe/Madrid','service_workers':'block','permissions':['clipboard-read','clipboard-write'],**k});c.route('**/*',red);g=c.new_page();g.on('pageerror',lambda x:err.append(str(x)));return g
     g=nueva();s=lambda n:(g.wait_for_timeout(500),g.screenshot(path=cap/f'{n}.png'));ck=lambda t:g.locator('#dlg').get_by_role('button',name=t).first.click();ab=lambda:g.locator('#dlg').is_visible();LINK=O+'#enlace='+U.quote(G+'|'+K,safe='')
     ab_=g.locator('#dlg');lib_=lambda:g.wait_for_function("!document.querySelector('#dlg').open");ficha=lambda t:g.locator(f'.bar[aria-label*="{t}"]').first.evaluate('b=>b.click()')
-    g.goto(O);assert g.get_by_text('Falta su enlace personal').is_visible();g.goto('about:blank');g.goto(LINK);g.wait_for_selector('.bar');s('1-calle');assert '#' not in g.url
-    n=len(copia['sitios']);assert g.locator('.bar').count()==n;assert g.locator('.pincho').count()==sum(1 for x in copia['sitios'] if x.get('lat'))
+    g.goto(O);assert g.get_by_text('Falta su enlace personal').is_visible();g.goto('about:blank');g.goto(LINK);g.wait_for_selector('.bar');g.locator('nav [data-v=comer]').click();g.wait_for_timeout(900);s('1-calle');assert '#' not in g.url
+    n=len(copia['sitios']);assert g.locator('.bar').count()==n;assert g.evaluate("[...document.querySelectorAll('.pincho')].length+[...document.querySelectorAll('.monton u')].reduce((a,u)=>a+ +u.textContent,0)")==sum(1 for x in copia['sitios'] if x.get('lat'))
     # Del plano a la calle y a la ficha
     g.locator('.pincho').last.evaluate('b=>b.parentNode.click()');g.wait_for_timeout(900);assert g.locator('.bar.on').count()==1;g.locator('.pincho.on').evaluate('b=>b.parentNode.click()');assert ab();ck('Cerrar');lib_()
     prim=copia['sitios'][0]['n'];ficha(prim);ck('Ya he ido');g.locator('[data-p="4"]').click();g.fill('#o','Muy bueno');s('2-opinion')
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     # Repetido, borrar y deshacer
     g.locator('#anade').click();g.fill('#q','sushi');ck('Buscar');g.locator('[data-i]').click();assert g.locator('.ojo').is_visible();ck('Verlo');ck('Editar');ck('Borrar');ck('Pulse otra vez');lib_();assert g.locator('.bar').count()==n;g.get_by_role('button',name='Deshacer').click();assert g.locator('.bar').count()==n+1
     # Sin posición: se coloca tocando el plano
-    g.locator('#anade').click();ck('Escribirlo a mano');g.fill('#n','Sin sitio');ck('Guardar');g.wait_for_selector('#coloca:not([hidden])');g.wait_for_timeout(600);s('3-colocar');g.mouse.click(150,300);g.wait_for_timeout(500);assert g.locator('#coloca').is_hidden()
+    g.locator('#anade').click();ck('Escribirlo a mano');g.fill('#n','Sin sitio');g.locator('[data-g0=comer]').click();ck('Guardar');g.wait_for_selector('#coloca:not([hidden])');g.wait_for_timeout(600);s('3-colocar');g.mouse.click(150,300);g.wait_for_timeout(500);assert g.locator('#coloca').is_hidden()
     g.goto(O+'?ctitulo=Bar%20Nuevo&ctexto='+U.quote('Bar Nuevo https://maps.app.goo.gl/abc'));g.wait_for_selector('#dlg #n');assert g.input_value('#n')=='Bar Nuevo' and 'aproximada' in g.input_value('#o');ck('Guardar');g.wait_for_timeout(1500)
     x=[v for v in H['sitios'].values() if v['n']=='Bar Nuevo'][0];assert x['lat']=='37.400000' and x['maps'].endswith('abc');assert any(v['n']=='Sin sitio' and v['lat'] for v in H['sitios'].values());assert any(v.get('op')=='Muy bueno' and v['pts']=='4' for v in H['sitios'].values())
     assert x['tel']=='+34955000000' and x['ano']=='1965' and x['hor']=='lun-vie 12:00-16:00' and x['fuen']=='OpenStreetMap';ficha('Bar Nuevo');assert g.locator('.llama').get_attribute('href')=='tel:+34955000000' and g.get_by_text('955 000 000').is_visible() and g.get_by_text('Fachada aproximada').is_visible() and g.locator('img[onerror]').count()==0
@@ -60,7 +61,7 @@ with sync_playwright() as p:
     ck('Editar');g.locator('details summary').click();g.fill('#hor','lun a vie: 12-16');s('3b-datos');ck('Guardar');lib_();ficha('Bar Nuevo');assert g.get_by_text('lun a vie: 12-16').is_visible();ck('Cerrar');lib_()
     g.locator('#sorteo').click();assert g.get_by_role('button',name='Entrar').is_visible()
     # Recetas
-    g.locator('nav [data-v=recetas]').click();g.wait_for_timeout(900);assert g.locator('.plato').count()==len(copia['recetas']);s('4-mesa');g.locator('#anade').click();g.fill('#q','solomillo al whisky');ck('Buscar');g.locator('[data-i]').click();g.wait_for_selector('#i');ck('Guardar');g.wait_for_selector('#zi')
+    g.locator('nav [data-v=comer]').click();g.wait_for_timeout(700);g.locator('#sitios [data-ir=recetas]').click();g.wait_for_timeout(900);assert g.locator('.plato').count()==len(copia['recetas']);s('4-mesa');g.locator('#anade').click();g.fill('#q','solomillo al whisky');ck('Buscar');g.locator('[data-i]').click();g.wait_for_selector('#i');ck('Guardar');g.wait_for_selector('#zi')
     g.locator('[data-in="3"]').check();g.locator('#dlg [data-k]').click();t=g.inner_text('#zi');assert '1875 g' in t and '½ vaso' not in t and 'Sal <b>' in t and g.locator('[data-in="3"]').is_checked(),t
     ck('Compartir lo que falta');g.wait_for_timeout(200);t=g.evaluate('navigator.clipboard.readText()');assert '1875 g' in t and 'Sal' not in t,t
     # Cocina

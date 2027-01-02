@@ -53,3 +53,7 @@ RED[GM]={c:503,t:'<html>'};assert(pide('gemini',{g:'B'.repeat(39)}).ok&&pide('ge
 delete RED[G];RED[G+'gemini-3.6']={c:429,t:'{}'};RED[G+'gemini-3.5']=dice('```json\n{"receta":true,"n":"Tortilla","rac":4,"ing":["3 patatas","2 huevos [?]"],"pas":["Freír\\ntodo"],"dudas":["2 o 7 huevos"]}\n```');
 r=pide('foto',{b:['QUJD','QUJD']}).r;assert.deepEqual([r.n,r.rac,r.ing,r.pas,r.dudas],['Tortilla','4',['3 patatas','2 huevos [?]'],['Freír todo'],['2 o 7 huevos']]);
 RED[G+'gemini-3.5']=dice({receta:false});assert(/No encuentro/.test(pide('foto',{b:['QUJD']}).error));assert(!pide('foto',{b:['<x>']}).ok);assert(!pide('foto',{b:Array(5).fill('QUJD')}).ok);assert(pide('gemini',{g:''}).ok&&!P.GEMINI);console.log('script correcto');
+// Ámbitos: el widget solo recibe lo de comer; lo antiguo, sin ámbito, lo es
+assert(pide('lote',{h:'sitios',c:[{id:'s8',d:{id:'s8',n:'Hotel Ocho',gr:'hotel',img:'https://upload.wikimedia.org/a.jpg'}},{id:'s9',d:{id:'s9',n:'Bar Nueve',gr:'comer'}}]}).ok);
+{const g=JSON.stringify(S.doGet());assert(!/Hotel Ocho/.test(g)&&/Bar Nueve/.test(g)&&/Bar Uno/.test(g));assert.equal(pide('todo').r.sitios.find(x=>x.id=='s8').gr,'hotel')}
+console.log('ámbitos correctos');
