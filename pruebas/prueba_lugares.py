@@ -59,6 +59,8 @@ with sync_playwright() as p:
     g.goto(O+'?ctexto='+U.quote('Mercadillo https://maps.app.goo.gl/abc'));g.wait_for_selector('#dlg #n');assert g.locator('[data-g0=mercado]').get_attribute('aria-pressed')=='true';ck('Guardar');lib_()
     # Un hotel sí pide datos al script, y una fachada de bar no se le cuela
     bar('Hotel Sol').evaluate('b=>b.click()');ck('Buscar');g.wait_for_timeout(900);x=H['sitios']['c'];g.wait_for_timeout(900);x=H['sitios']['c'];assert x.get('tel')=='954111222' and not x.get('fach') and not x.get('ano'),x;ck('Cerrar');lib_()
+    # Mismo nombre y distinta cosa: no vale
+    assert g.evaluate("[['iglesia','san','nicolas'],['mirador','san','nicolas'],['alhambra']].map(t=>otraCosa(t,['mirador','san','nicolas']))")==[True,False,False]
     # Solo mapa, y se recuerda
     g.click('#amplia');g.wait_for_timeout(600);assert g.locator('#calle').is_hidden();s('5-solo-mapa');g.goto(O);g.wait_for_selector('.banderola');assert g.locator('body.amplio').count()==1;g.click('#amplia');g.wait_for_timeout(500)
     # Comer: solo bares; un museo dado de alta allí lleva al mapa
