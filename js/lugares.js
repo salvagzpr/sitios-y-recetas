@@ -28,6 +28,8 @@ mirador:{n:'Miradores',uno:'Mirador',ico:'vista',a:'#1f6b66',b:'#f0f7e4',re:/mir
 tienda:{n:'Tiendas',uno:'Tienda',ico:'bolsa',a:'#a83260',b:'#fff0ee',re:/tienda|libreria|vinilos|anticuario|taller|artesania|outlet|boutique|centro comercial/},
 ocio:{n:'Ocio',uno:'Ocio',ico:'funcion',a:'#55307f',b:'#ffdf93',re:/teatro|\bcine|sala |auditorio|concierto|festival|discoteca|balneario|termas|banos arabes|\bspa\b|zoo|acuario|parque acuatico|parque de atracciones|circuito|escape|karting|estadio/},
 otro:{n:'Otros',uno:'',ico:'rumbo',a:'#355c7d',b:'#f3e6cf',re:/$^/}};
+// Solo valen desde el principio de una palabra: «Alcalá» no es una cala ni «barrio», un río.
+for(const g of Object.values(GRUPOS))g.re=new RegExp('\\b(?:'+g.re.source+')');
 // Lo apuntado antes de que hubiera ámbitos era todo de comer.
 const grupo=s=>GRUPOS[s.gr]?s.gr:'comer',deComer=s=>grupo(s)=='comer',tipoDe=s=>deComer(s)?tipo(s.cat):GRUPOS[grupo(s)];
 // El ámbito sale, por este orden, de la clase que da OpenStreetMap y de las palabras del nombre. Sin pista, se pregunta.
