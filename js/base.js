@@ -28,6 +28,6 @@ const guarda=(al_,d)=>{if(!al_.pon(d))di('Este dispositivo no tiene espacio: el 
 
 const estrellas=v=>`<div class="pun" role="group" aria-label="Valoración">${[1,2,3,4,5].map(i=>`<button type="button" data-p="${i}" class="${i<=v?'si':''}" aria-label="${i} de 5" aria-pressed="${i==v}">★</button>`).join('')}</div>`;
 const uneEstrellas=v=>{let p=+v||0;const u=()=>D.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{p=+b.dataset.p==p?0:+b.dataset.p;sucio=true;Q('#zp').innerHTML=estrellas(p);u()});u();return()=>p?String(p):''};
-const selCat=(l,v)=>`<div class="tipos" data-cc>${[...new Set(l)].map(c=>`<button type="button" aria-pressed="${c==v}" data-v="${e(c)}">${ico(tipo(c).ico)}${e(c)}</button>`).join('')}</div>`;
+const selCat=(l,v,g='comer')=>`<div class="tipos" data-cc>${[...new Set(l)].map(c=>`<button type="button" aria-pressed="${c==v}" data-v="${e(c)}">${ico(g=='comer'?tipo(c).ico:GRUPOS[g].ico)}${e(c)}</button>`).join('')}</div>`;
 const uneCat=()=>D.querySelectorAll('[data-cc] button').forEach(b=>b.onclick=()=>{sucio=true;Q('#c').value=b.dataset.v;D.querySelectorAll('[data-cc] button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
 async function comparte(o){if(navigator.share)try{return await navigator.share(o)}catch(x){if(x.name=='AbortError')return}try{await navigator.clipboard.writeText([o.text,o.url].filter(Boolean).join('\n\n'));di('Copiado. Ya puede pegarlo en un mensaje.')}catch{di('No se ha podido compartir.')}}
